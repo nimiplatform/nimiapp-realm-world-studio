@@ -7,8 +7,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { WorldCharacterEditorPage } from './world-character-page.js';
 import { characterWriteBody, newCharacterDraft, type CharacterRecord } from './world-character-model.js';
-import { putCharacterDraft, useCharacterDrafts, getCharacterDraftState } from './character-draft-store.js';
-import { useWorldDrafts, getWorldDraftState } from './world-draft-store.js';
+import { getCharacterDraftState, putCharacterDraft } from './character-draft-store.js';
+import { getWorldDraftState } from './world-draft-store.js';
 import { getStudioClient } from '../../app-shell/studio-platform.js';
 import { getCreatorWorld, getCreatorWorldCharacterCore, worldCharacterKey, worldRecordKey } from './world-core-client.js';
 import { setStudioLocale } from '../../i18n/index.js';
@@ -72,8 +72,10 @@ it('shows the new canonical version on conflict and requires another review afte
   fireEvent.click(screen.getByRole('button', { name: 'Keep my draft and review against this version' }));
   expect(screen.getByRole('checkbox')).not.toBeChecked();
   expect(screen.getByRole('button', { name: 'Save character changes' })).toBeDisabled();
-  await waitFor(() => expect(getCharacterDraftState(studioTestScope).store.getState().drafts[0]?.source?.contentHash).toBe(latest.contentHash));
-  expect(getCharacterDraftState(studioTestScope).store.getState().drafts[0]?.form).toEqual(value.form);
+  await waitFor(() => expect(getCharacterDraftState(studioTestScope).savedDrafts.get(value.id)).toMatchObject({
+    source: { contentHash: latest.contentHash },
+    form: value.form,
+  }));
 });
 
 it('does not replace a cached character draft when a wrong parent-world route is opened', async () => {

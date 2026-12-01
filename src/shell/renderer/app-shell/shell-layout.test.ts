@@ -47,7 +47,7 @@ describe('Studio shell kit boundary', () => {
     const source = shellLayoutSource();
 
     expect(source).toContain("to: '/worlds'");
-    expect(source).toContain("to: '/worlds/new'");
+    expect(source).toContain("to: '/worlds?tab=drafts'");
     expect(source).not.toContain("to: '/settings'");
     expect(source).not.toContain("to: '/discover'");
     expect(source).not.toContain("to: '/favorites'");

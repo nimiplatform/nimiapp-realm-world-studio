@@ -14,13 +14,13 @@
 
 | Layer | Technology | Location |
 |-------|-----------|----------|
-| Desktop shell | Desktop-supervised Electron 45 | `src-electron/` |
-| Renderer | React 19 + Vite 7 + Tailwind 4 | `src/shell/renderer/` |
+| Desktop shell | Home-managed Web container | `.nimi/config/build-profile.yaml`, `src/shell/renderer/main.tsx` |
+| Renderer | React 19 + Vite 8 + Tailwind 4 | `src/shell/renderer/` |
 | Routing | react-router-dom 7 | `src/shell/renderer/app-shell/routes.tsx` |
-| Auth & runtime bridge | Shared Kit session with protected Desktop or admitted direct Web carrier | `src-electron/` |
+| Auth & runtime bridge | Shared Kit session with protected Desktop or admitted Web carrier | `src/shell/renderer/main.tsx`, `src/shell/renderer/main.web.tsx` |
 | UI components | `@nimiplatform/kit` (npm) | renderer-wide |
 | Platform client | `@nimiplatform/sdk` (npm) | `app-shell/studio-platform.ts` |
-| State | Connection-scoped Zustand and QueryClient | `app-shell/app-store.ts` |
+| State | Connection-scoped draft stores and QueryClient | `src/shell/renderer/features/worlds/`, `src/shell/renderer/infra/query-client.ts` |
 | Dev port | 1451 | `vite.config.ts` |
 
 The platform packages consume the public versions selected by app-tools sync through their built exports.
@@ -96,7 +96,7 @@ their own role:
 
 - `nimi.app.yaml` → `manifest_role: submitted-input`
 - `.nimi/admission/submission.yaml` → `submission_role: developer-submitted-input` and `admission_truth: platform-owned-after-review`
-- `.nimi/admission/build-profile.yaml` → `profile_role: developer-workflow-input`
+- `.nimi/config/build-profile.yaml` → `profile_role: developer-workflow-input`
 
 Reviewer boundary: Nimi Platform review owns final admission, release
 descriptors, ordinary-user visibility, and install availability. App Access
@@ -108,8 +108,7 @@ release or access claim.
 When editing admission inputs:
 
 - Keep `app_id: nimi.realm-world-studio` identical across the manifest,
-  `submission.yaml`, `scripts/pack.mjs`, Runtime/SDK callers, and the Tauri
-  identifier. Do not introduce a second OS-bundle-only app identity.
+  `submission.yaml`, `.nimi/config/app-identity.yaml` and Runtime/SDK callers.
 - Keep the `app_access` domain set in `nimi.app.yaml` minimal — declare only
   domains the product actually consumes (currently `realm.data`, `runtime.consume`
   and `app.activity`).
@@ -121,7 +120,8 @@ When editing admission inputs:
 
 ```bash
 pnpm validate                  # published app-tools configuration check
-pnpm build                     # renderer and Electron build
+pnpm build                     # Desktop renderer build
+pnpm build:web                 # Web renderer build
 pnpm test
 pnpm lint
 pnpm check:spec-consistency
@@ -129,11 +129,11 @@ pnpm check:spec-consistency
 
 ## CI
 
-`.github/workflows/ci.yml` runs the App configuration, spec, i18n, typecheck, lint, tests, renderer build, and Electron build. CI success does not establish platform admission.
+`.github/workflows/ci.yml` checks the App configuration, spec, i18n, types, lint and tests, then builds the Desktop renderer. CI success does not establish platform admission.
 
 ## Retrieval Defaults
 
-Start with: `.nimi/spec/realm-world-studio/canonical/`, `src/shell/renderer/app-shell/`, `src/shell/renderer/features/worlds/`, `src-electron/`.
+Start with: `.nimi/spec/realm-world-studio/canonical/`, `src/shell/renderer/app-shell/`, `src/shell/renderer/features/worlds/`. For carrier integration, see the renderer entry points in the architecture table.
 
 Skip: `node_modules/`, `dist/`, `dist-electron/`, `src-tauri/target/`, `src-tauri/gen/`, lockfiles.
 
@@ -142,7 +142,7 @@ Skip: `node_modules/`, `dist/`, `dist-electron/`, `src-tauri/target/`, `src-taur
 - ULID for new app-level IDs.
 - ISO 8601 for date/time fields.
 - ESM imports use `.js` extension even for `.ts` files.
-- Electron host glue is consumed from `@nimiplatform/kit/shell/electron/*`; renderer Runtime transport selects `electron-ipc` only when the kit Electron preload is present.
+- The Desktop renderer installs the Kit shell bridge and creates a Desktop session. The Web renderer creates a Kit Web session from its configured origin and client ID.
 
 <!-- nimicoding:managed:agents:start -->
 # Nimi Coding Managed Block

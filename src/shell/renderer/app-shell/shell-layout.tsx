@@ -5,10 +5,10 @@ import { getWorldDraftState, persistWorldDrafts } from '../features/worlds/world
 import { getCharacterDraftState, persistCharacterDrafts } from '../features/worlds/character-draft-store.js';
 import { useStudioScope } from '@renderer/app-shell/studio-scope.js';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { useIsMutating } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronDown, FilePenLine, PlusCircle, Settings2, User } from 'lucide-react';
+import { BookOpen, ChevronDown, FilePenLine, Settings2, User } from 'lucide-react';
 import {
   AmbientBackground,
   Avatar,
@@ -34,9 +34,8 @@ const TITLEBAR_INTERACTIVE_SELECTOR = [
 ].join(',');
 
 const navItems = [
-  { to: '/worlds', labelKey: 'studio.library', Icon: BookOpen, end: true },
-  { to: '/worlds?tab=drafts', labelKey: 'studio.drafts', Icon: FilePenLine, end: true },
-  { to: '/worlds/new', labelKey: 'studio.new', Icon: PlusCircle, end: true },
+  { to: '/worlds', labelKey: 'studio.library', Icon: BookOpen },
+  { to: '/worlds?tab=drafts', labelKey: 'studio.drafts', Icon: FilePenLine },
 ] as const;
 
 function SidebarItem({
@@ -48,14 +47,20 @@ function SidebarItem({
   label: string;
   children: ReactNode;
 }) {
-  const location = useLocation();
-  const isCurrent = to.includes('?') ? location.search.includes('tab=drafts') || location.pathname.startsWith('/drafts/') : to === '/worlds' ? location.pathname === '/worlds' && !location.search.includes('tab=drafts') : location.pathname === to;
+  const { pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  const inDrafts = matchPath('/drafts/:draftId', pathname)
+    || (matchPath('/worlds', pathname) && params.get('tab') === 'drafts')
+    || (matchPath('/worlds/new', pathname) && params.get('from') === 'drafts');
+  const current = inDrafts ? '/worlds?tab=drafts' : matchPath('/worlds/*', pathname) ? '/worlds' : pathname;
+  const isCurrent = to === current;
   return (
       <Link
         to={to}
         aria-current={isCurrent ? 'page' : undefined}
         data-titlebar-interactive="true"
         aria-label={label}
+        title={label}
         className={isCurrent ? 'ras-sidebar__item ras-sidebar__item--active' : 'ras-sidebar__item'}
       >
         {children}
@@ -173,8 +178,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
     <AmbientBackground variant="minimal" className="ras-shell">
       <div className="ras-topbar" onMouseDown={handleTitlebarMouseDown}>
         <div className="ras-topbar__inner">
-          <h1 className="ras-topbar__title">{t('app.name')}</h1>
-          <span className="ras-topbar__chip">{t('studio.notebook')}</span>
+          <span className="ras-topbar__title">{t('app.name')}</span>
           <div className="ras-topbar__right">
             <LanguageSwitcher />
             <AccountMenu />
@@ -200,7 +204,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="ras-sidebar__bottom"><SidebarItem to="/settings/ai" label={t('studio.models')}><Settings2 size={18} /></SidebarItem><p><span className="studio-connection-dot" />{t('studio.connected')}</p></div>
+          <div className="ras-sidebar__bottom"><SidebarItem to="/settings/ai" label={t('studio.models')}><Settings2 size={18} /></SidebarItem></div>
         </aside>
 
         <main

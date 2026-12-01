@@ -1,4 +1,6 @@
-Current development and hosted Web release dependencies are published npm SDK `0.24.0-rc.10`, Kit/native `0.24.0-rc.16`, App Tools `0.16.0-rc.10` and Nimi Coding `0.7.0` with a frozen public-registry lockfile (`pnpm-lock.yaml`). Run `pnpm install --frozen-lockfile`, `pnpm exec nimi-app check --production`, `pnpm run check`, and `pnpm dev` (Desktop) or `pnpm dev:web` (local Web) with a compatible Nimi Runtime and Home. Desktop Catalog remains on `v0.1.6`; hosted Web targets `web-v0.1.7` (`public_slug: realm-world-studio`). Earlier versioned notes below retain their original acceptance scope. Home uses the App-owned root `NIMI_APP.md`; this README remains developer documentation.
+The checked-in lockfile selects published npm packages for Desktop and Web development, including SDK `0.24.0-rc.10`, Kit `0.24.0-rc.16`, App Tools `0.16.0-rc.13` and Nimi Coding `0.7.0`. Run `pnpm install --frozen-lockfile`, `pnpm exec nimi-app check --production` and `pnpm run check`. Start the Desktop app with `pnpm dev` or the local Web app with `pnpm dev:web`. Both require a compatible Nimi Runtime and Home.
+
+Home displays the App-owned introduction in `NIMI_APP.md`. The 0.1.7 release targeted hosted Web (`web-v0.1.7`, public slug `realm-world-studio`) while the Desktop Catalog was on `v0.1.6`. The versioned verification notes below describe their respective builds.
 
 Upgrade verification: public-registry installation, frozen-lockfile installation, App Tools checks and the applicable type/Host build checks passed. Desktop-supervised macOS development opened the complete returned page of 50 Realm worlds. New model-output journeys and packaged installation were not rerun; earlier evidence below retains its stated versions and scope.
 
@@ -40,7 +42,7 @@ Structure your universe with clarity and depth:
 
 | Layer | Technology | Role |
 | :--- | :--- | :--- |
-| **Desktop Shell** | Desktop-supervised Electron | Native desktop lifecycle and host security bridge |
+| **Desktop Shell** | Home-managed Web container | Loads the renderer and provides its protected Desktop session |
 | **User Interface** | React 19 + Vite + Tailwind CSS | Built on `@nimiplatform/kit` design primitives |
 | **Platform Client** | `@nimiplatform/sdk` | Protected Realm state reads/writes and AI inference |
 | **Local Drafts** | Local App Storage | Stores drafts and proposals safely on disk |
@@ -56,9 +58,9 @@ Structure your universe with clarity and depth:
 ### Running Locally
 ```bash
 # Install dependencies
-pnpm install
+pnpm install --frozen-lockfile
 
-# Start development in Desktop-supervised Electron shell
+# Open the development renderer in Nimi Home
 pnpm dev
 ```
 
@@ -101,6 +103,6 @@ pnpm lint
 
 The Web entry reuses the world and character renderer with the shared Nimi Kit session. Set `NIMI_WEB_TLS_KEY` and `NIMI_WEB_TLS_CERT` in `.env.local` to browser-trusted certificate files, then run `pnpm dev:web`. The declared local origin is `https://127.0.0.1:4478`; it requires Registry source admission and one PC Home confirmation. The official Nimi login is shared; Realm separately checks world creation eligibility and resource ownership. No public website is deployed by this command.
 
-Use `pnpm build:web` for the browser bundle and the existing `pnpm dev` / `pnpm build` for Desktop. Complete local npm tarballs may be selected through the existing workspace overrides; restart a running dev server after changing those packages. Keep the Runtime and package combination matched. Authored settings, drafts, AI candidates and review behavior stay in this App; connection loss retires its private state and activity handler, and a new connection reads its own storage without replaying business work.
+Use `pnpm build:web` for the browser bundle and `pnpm build` for the Desktop renderer. Authored settings, drafts, AI candidates and review behavior stay in this App. Connection loss retires its private state and activity handler. A new connection reads its own storage.
 
-Current Web engineering checks cover types/lint, 116 tests, both builds, App Tools and canonical authority. Real Web WorldCore and activity navigation acceptance is recorded in the local iteration packet; these checks alone do not establish product acceptance or publication.
+The earlier Web verification covered types, lint, 116 tests, both builds, App Tools and canonical authority. The local iteration packet records the WorldCore and activity navigation journeys exercised in that iteration.
