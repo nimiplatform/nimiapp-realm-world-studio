@@ -1,48 +1,50 @@
-# Realm World Studio (世界工坊) 使用指南
+# Realm World Studio User Guide
 
-欢迎使用 Realm World Studio！在这里，你可以与 AI 一起构想、雕琢并保存属于自己的虚拟世界，设定严密的物理法则与魔法秩序，描摹山川聚落，并为世界赋予鲜活的驻世角色。
-
----
-
-## 创作流程概览
-
-### 1. 从一个灵感念头开始
-
-- 进入「创建世界」，写下一句灵感，例如“一片靠声波共振悬浮在云海上的群岛”，再点击「创建草稿」。也可以点击「从空白开始」，直接打开手册。
-- 在草稿中写下设定，或到「AI 共创」点击「完善世界」获取建议。准备好后，到「审阅与保存」将设定保存至 Realm。
-- 在「创作草稿」可按名称或灵感找到未完成的手册。「我的世界」展示从 Realm 读取的最多 50 个世界，可以在这些记录中搜索、按可见范围筛选，以及按更新时间或名称排序。
-
-### 2. 世界手册细化
-- 手册分为四大模块：
-  - **核心概念**：世界的气质、历史时代与美学基调。
-  - **规则与定律**：主导这个世界运行的法则、禁忌或代价。
-  - **地点与地理**：具有标志性的地貌、城邦或遗迹。
-  - **世界角色**：生活在这个世界中的关键人物设定。
-- AI 的建议不会自动覆盖你的正文。你可以逐项点击**「加入草稿」**，在此基础上自由修改与打磨，只保留自己认可的设定。
-
-### 3. 一致性检查与规则冲突推敲
-- 提出具体的审阅问题（例如：“这两条规则在极端情况下是否有矛盾？”或“给这两个势力的主角设定相互冲突的目标”）。
-- 让 AI 协助排查逻辑漏洞，检验世界观的自洽性。
-
-### 4. 审阅并保存至 Realm
-- 在「审阅与保存」页面检查世界全貌，并设置可见范围（默认为私密）。
-- 确认无误后，即可将世界设定保存为 Realm 中的 `WorldCore` 记录（保存仅写入你的设定记录，不会自动公开收录）。世界保存成功后，你还可以继续将手册中的角色构想正式保存为**世界角色**。
+Welcome to Realm World Studio! Co-create, refine, and save your own fictional worlds with AI — define clear physical laws or magic systems, shape landmarks and settlements, and craft memorable world characters.
 
 ---
 
-## 模型与配置要求
+## Workflow Overview
 
-在世界工坊的「AI 设置」中为文本生成选择模型。模型安装和公用云连接由 Nimi 官方管理端管理。
+### 1. Start from an Idea
 
-- **`text.generate`（文本生成）**：用于世界观展开、法则推敲、角色构思与一致性检查。
+- Open **Create a world**, write a premise (for example, *"an archipelago suspended above a sea of clouds by acoustic resonance"*), and choose **Create draft**. You can also choose **Start with a blank page** to open the notebook directly.
+- Write settings in the notebook, or open **AI coauthor** and choose **Develop the world** to generate candidate suggestions. When ready, go to **Review & save** to save your world to Realm.
+- Use **Drafts** to find unfinished notebooks by name or idea. **My worlds** lists up to 50 recent worlds loaded from Realm, with search, visibility filtering, and sorting by last updated time or name.
+
+### 2. Refine the World Notebook
+
+- The notebook is organized into four core sections:
+  - **Core concept**: the world's atmosphere, era, and genre tone.
+  - **Rules & laws**: governing principles, taboos, and their costs.
+  - **Places & geography**: defining landmarks, cities, or ruins.
+  - **World characters**: key character concepts rooted in the world.
+- AI suggestions never overwrite your manuscript automatically. Review each suggestion and choose **Use this** selectively so only the ideas you approve enter your draft.
+
+### 3. Check Consistency and Rule Conflicts
+
+- Ask focused review questions (for example, *"Do these two rules conflict under extreme conditions?"* or *"Give the leads of these two factions competing goals"*).
+- Use AI consistency checks to spot contradictions and strengthen internal coherence.
+
+### 4. Review and Save to Realm
+
+- Inspect the full world on **Review & save** and choose its visibility (private by default).
+- Once confirmed, save the world as a canonical `WorldCore` record in Realm (saving writes only your world record and does not automatically publish it publicly). After saving the world, you can open its character concepts to review behavior declarations and save them as canonical **world characters**.
 
 ---
 
-## 本地数据与隐私
+## Model & Configuration Requirements
 
-- **本地草稿与 AI 路由**：草稿、AI 建议与角色构思保存在提供服务的 PC 的 App 私有存储中。请避免同时用多个页面编辑同一草稿，修改不会自动合并。桌面受管容器技术目录中的界面语言偏好（浏览器本地存储）仅保存非敏感偏好，卸载应用后可能保留。使用 AI 共创时需确保所选模型能力可用；若选择 Cloud 路由，当次共创所需的上下文会发送给所选服务商。
-- **Realm 同步与存储说明**：读取与保存 Realm 记录需保持服务连接。设定通过当前账号提交；确认 Realm 返回保存成功后，再继续后续操作。
+Choose a text generation model using the model switcher in the top bar or **AI settings**. Model installation and shared cloud connectors are managed in Nimi Home.
 
-- **账号与连接**：桌面版从 Nimi Home 打开并跟随当前账号；网页版从应用主页（https://nimi.ai/apps/realm-world-studio）进入，通过 Nimi 官方页面登录并连接此账号的主 Runtime，无需另建工坊账号。PC Home 和主 Runtime 必须保持运行并能直连；新网站来源首次接入需要在主 PC 的 Nimi Home（Settings → Account Security → Remote access）核对并允许一次。
-- **创建资格**：Nimi 登录和应用接入不自动授予世界创建资格；是否可以创建或修改某个世界，由 Realm 检查当前账号权限。
-- **断开与退出**：主动断开会先尝试保存当前待写入的草稿。连接或身份失效会撤下私有视图，重新连接读取已保存内容；不会重放 AI 或 Realm 写入。网页关闭不会停止 PC Runtime，已关闭的工坊也不能继续接收打开草稿请求。
+- **`text.generate` (Text Generation)**: used for world development, rule refinement, character concepts, and consistency reviews.
+
+---
+
+## Local Data, Privacy & Limitations
+
+- **Local drafts & AI routing**: Drafts, AI proposals, and character concepts are stored in App private storage on the host PC serving your Runtime. Avoid editing the same draft in multiple windows at once, as edits are not merged automatically. UI language preference stored in browser local storage holds only non-sensitive preference state and may persist after uninstalling the App. AI coauthoring requires a configured text model; when using a Cloud route, the context needed for that request is sent to the selected provider.
+- **Realm sync & storage**: Reading and saving Realm records requires an active Runtime connection. Submissions use your current Nimi account; wait for Realm to confirm the save before proceeding.
+- **Account & connection**: The Desktop app opens from Nimi Home and follows the active Nimi account. The Web app opens from its app page (`https://nimi.ai/apps/realm-world-studio`), signs in through Nimi's official page, and connects to your account's primary Runtime without a separate studio account. Your PC Home and primary Runtime must stay running and reachable; the first connection from a new website origin requires one-time confirmation in Nimi Home (**Settings → Account Security → Remote access**).
+- **Creation eligibility**: Signing in to Nimi and opening the App does not automatically grant world-creation permission; Realm verifies your current account's eligibility before creating or updating a world.
+- **Disconnect & sign-out**: Losing connection or identity withdraws the private workspace without replaying AI or Realm writes; reconnecting loads saved records from storage. Closing the browser tab does not stop your PC Runtime, and a closed Studio window cannot receive open-draft requests.

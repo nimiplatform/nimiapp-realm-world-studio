@@ -1,14 +1,31 @@
-schema_version: 1
+schema_version: 2
 app_id: nimi.realm-world-studio
 public_slug: realm-world-studio
-display_name: Realm World Studio
-version: 0.1.8
 profile: standalone
 manifest_role: submitted-input
+carriers:
+  - managed-web
+  - web
+locales:
+  en:
+    display_name: Realm World Studio
+    summary: Co-create world settings and character concepts with AI, review drafts, and create and organize your own Realm worlds.
+  zh:
+    display_name: Realm World Studio
+    summary: 与 AI 共创世界设定与角色构想，审阅草稿，创建并整理自己的 Realm 世界。
+surface_tone: auto
+storage_policy:
+  kind: nimi-mediated-default
 app_access:
   - realm.data
   - runtime.consume
   - app.activity
+ai_slots:
+  - slot_id: main
+    capability_contract: text.generate
+    label: Worldbuilding
+    description: World settings, character concepts, and consistency reviews
+    required: true
 local_development:
   electron:
     renderer_origin: http://127.0.0.1:1451
@@ -19,15 +36,11 @@ local_development:
       redirect_uri: https://127.0.0.1:4478/
       client_id: nimi.realm-world-studio.web.dev
 metadata:
-  summary: 与 AI 共创世界设定与角色构想，审阅草稿，创建并整理自己的 Realm 世界。
   icon: assets/app-icon.png
   release_notes: RELEASE_NOTES.md
   author: Nimi Team
   homepage_url: https://github.com/nimiplatform/nimiapp-realm-world-studio
   support_url: https://github.com/nimiplatform/nimiapp-realm-world-studio/issues
-capability_contract_refs:
-  - text.generate
-required_standardized_feature_refs: []
 safety_profile:
   intended_audience: general
   content_descriptors: []
@@ -51,8 +64,6 @@ safety_profile:
     commercial_features: []
     sensitive_data_categories: []
   high_impact_decision_uses: []
-storage_policy:
-  kind: nimi-mediated-default
 desktop:
   window:
     width: 1360
