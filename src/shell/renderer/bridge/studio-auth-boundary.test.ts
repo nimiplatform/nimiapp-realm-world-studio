@@ -59,9 +59,17 @@ describe('studio auth bridge boundary', () => {
     expect(authProviderSource).not.toContain('StudioLoginPage');
   });
 
-  it('uses the shared access gate and retires App-owned bootstrap state', () => {
-    expect(authProviderSource).toContain('NimiAppAccessGate');
-    expect(bootstrapSource).toContain('createDesktopNimiAppSession');
+  it('uses the host-injected nimi-shell gate and retires App-owned bootstrap state', () => {
+    const indexHtmlSource = readFileSync(
+      join(process.cwd(), 'src/shell/renderer/index.html'),
+      'utf8',
+    );
+    expect(indexHtmlSource).toContain('<nimi-shell></nimi-shell>');
+    expect(authProviderSource).toContain('waitForNimiShell');
+    expect(authProviderSource).not.toContain('NimiAppAccessGate');
+    expect(authProviderSource).not.toContain('@nimiplatform/app-shell/runtime');
+    expect(bootstrapSource).not.toContain('createDesktopNimiAppSession');
+    expect(bootstrapSource).not.toContain('@nimiplatform/kit/auth/app');
     expect(existsSync(join(process.cwd(), 'src/shell/renderer/app-shell/app-store.ts'))).toBe(false);
     expect(stylesSource).not.toContain('.ras-fullscreen-center');
   });

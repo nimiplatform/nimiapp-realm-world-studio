@@ -15,15 +15,19 @@ describe('Realm World Studio managed-web Desktop carrier contract', () => {
       'scripts/bundle-electron-preload.mjs',
       'scripts/run-electron-dev.mjs',
       'tsconfig.electron.json',
+      '.nimi/config/build-profile.yaml',
+      '.nimi/config/app-identity.yaml',
+      '.nimi/admission/submission.yaml',
     ]) {
       expect(existsSync(join(process.cwd(), relativePath)), relativePath).toBe(false);
     }
 
-    const buildProfile = read('.nimi/config/build-profile.yaml');
-    expect(buildProfile).toContain('build_profile_ref: managed-web-pnpm-vite');
-    expect(buildProfile).toContain('desktop-universal:');
-    expect(buildProfile).toContain('payload_path: dist/renderer');
-    expect(buildProfile).toContain('runtime_entry: payload/index.html');
+    const manifestSource = read('nimi.app.yaml');
+    expect(manifestSource).toContain('schema_version: 2');
+    expect(manifestSource).toContain('- managed-web');
+    expect(manifestSource).toContain('- web');
+    expect(manifestSource).toContain('slot_id: main');
+    expect(manifestSource).toContain('capability_contract: text.generate');
 
     const packageJson = JSON.parse(read('package.json')) as {
       scripts: Record<string, string>;

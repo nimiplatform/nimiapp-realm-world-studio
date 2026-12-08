@@ -12,6 +12,14 @@ describe('studio platform runtime auth boundary', () => {
       join(process.cwd(), 'src/shell/renderer/main.tsx'),
       'utf8',
     );
+    const appSource = readFileSync(
+      join(process.cwd(), 'src/shell/renderer/App.tsx'),
+      'utf8',
+    );
+    const indexHtmlSource = readFileSync(
+      join(process.cwd(), 'src/shell/renderer/index.html'),
+      'utf8',
+    );
     const appIdentitySource = readFileSync(
       join(process.cwd(), 'src/shell/app-identity.ts'),
       'utf8',
@@ -24,10 +32,14 @@ describe('studio platform runtime auth boundary', () => {
       join(process.cwd(), 'src/shell/renderer/styles.css'),
       'utf8',
     );
-    const combined = `${studioPlatformSource}\n${bootstrapSource}\n${appIdentitySource}`;
+    const combined = `${studioPlatformSource}\n${bootstrapSource}\n${appSource}\n${appIdentitySource}`;
 
     expect(studioPlatformSource).toContain('return scope.client');
-    expect(bootstrapSource).toContain('createDesktopNimiAppSession');
+    expect(bootstrapSource).toContain('mountStudio');
+    expect(bootstrapSource).not.toContain('createDesktopNimiAppSession');
+    expect(indexHtmlSource).toContain('<nimi-shell></nimi-shell>');
+    expect(appSource).toContain('waitForNimiShell');
+    expect(combined).not.toContain('@nimiplatform/app-shell/runtime');
     expect(appIdentitySource).toContain("'nimi.realm-world-studio'");
     expect(studioPlatformSource).toContain('world-studio-operation-not-in-app-access');
     expect(studioPlatformSource).not.toContain('readInstalledNimiAppLaunchBinding');
@@ -55,7 +67,9 @@ describe('studio platform runtime auth boundary', () => {
     expect(bootstrapSource).not.toContain('getStudioRuntimeDefaults');
     expect(bootstrapSource).not.toContain('runtimeDefaults.realm?.realmBaseUrl');
     expect(viteConfigSource).not.toMatch(/nimiSdkSourceRoot|nimiKitSourceRoot|nimiRepoRoot/);
+    expect(viteConfigSource).toContain('nimiAppVitePlugin');
     expect(viteConfigSource).toContain('exclude: [');
+    expect(viteConfigSource).toContain("'@nimiplatform/app-shell'");
     expect(viteConfigSource).toContain("'@nimiplatform/sdk/runtime'");
     expect(viteConfigSource).toContain("'@nimiplatform/kit/shell/renderer/bootstrap'");
     expect(viteConfigSource).not.toMatch(/include:\s*\[[^\]]*'@nimiplatform\/sdk\/runtime'/);

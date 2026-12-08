@@ -15,15 +15,15 @@ const rendererEntrySource = () =>
   readFileSync(join(process.cwd(), 'src/shell/renderer/mount-studio.tsx'), 'utf8');
 
 describe('Studio shell kit boundary', () => {
-  it('uses governed kit primitives for shell background and account menu behavior', () => {
+  it('uses governed kit primitives and v7 app-shell pills for shell chrome', () => {
     const source = shellLayoutSource();
 
     expect(source).toContain('variant="minimal"');
-    expect(source).toContain('Popover');
-    expect(source).toContain('PopoverTrigger');
-    expect(source).toContain('PopoverContent');
-    expect(source).toContain('Button');
+    expect(source).toContain('<nimi-model-pill slot-id="main"');
+    expect(source).toContain('<nimi-status-pill');
     expect(source).toContain('LanguageSwitcher');
+    expect(source).not.toContain('useNimiAppSession');
+    expect(source).not.toContain('@nimiplatform/app-shell/runtime');
   });
 
   it('uses kit SegmentedControl for the bilingual language switcher', () => {

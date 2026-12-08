@@ -27,14 +27,18 @@ const proposal = {
 };
 let storage = worldDraftStorageFixture().storage;
 let studioTestScope = createStudioTestScope();
-const generate = vi.fn();
+const execute = vi.fn();
+
+function textResult(text: string, finishReason: 'stop' | 'length' | 'content-filter' = 'stop', traceId = 'trace') {
+  return { output: { type: 'text-generate' as const, items: [{ type: 'text' as const, text }], finishReason }, traceId };
+}
 
 beforeEach(async () => {
   vi.clearAllMocks();
   await setStudioLocale('en');
   storage = worldDraftStorageFixture().storage;
   studioTestScope = createStudioTestScope();
-  vi.mocked(getStudioClient).mockReturnValue({ storage, ai: { text: { generateCandidate: generate } } } as unknown as ReturnType<typeof getStudioClient>);
+  vi.mocked(getStudioClient).mockReturnValue({ storage, ai: { scenario: { execute } } } as unknown as ReturnType<typeof getStudioClient>);
   getWorldDraftState(studioTestScope).store.setState({ drafts: [], loaded: true, loading: false, saving: false, error: null });
 });
 
@@ -64,7 +68,7 @@ describe('World creation and proposal contracts', () => {
     expect(() => parseWorldProposal('{"name":"Incomplete"}')).toThrow('AI_OUTPUT_INVALID');
     expect(() => parseWorldProposal(JSON.stringify({ ...proposal, characters: [{ name: 'No purpose' }] }))).toThrow();
     const draft = createWorldDraft('A city of memories');
-    generate.mockResolvedValue({ text: JSON.stringify(proposal), finishReason: 'length', traceId: 'trace' });
+    execute.mockResolvedValue(textResult(JSON.stringify(proposal), 'length', 'trace'));
     await expect(generateWorldProposal(studioTestScope, draft, 'develop', '', 'en')).rejects.toThrow('AI_OUTPUT_TRUNCATED');
     expect(draft.name).toBe('');
     expect(draft.proposal).toBeNull();
@@ -72,12 +76,14 @@ describe('World creation and proposal contracts', () => {
 
   it('carries the creator context through the protected AI client and preserves trace provenance', async () => {
     const draft = createWorldDraft('A city of memories');
-    generate.mockResolvedValue({ text: JSON.stringify(proposal), finishReason: 'stop', traceId: 'real-trace-contract' });
+    execute.mockResolvedValue(textResult(JSON.stringify(proposal), 'stop', 'real-trace-contract'));
     const result = await generateWorldProposal(studioTestScope, draft, 'develop', 'Give them conflicting goals', 'en');
-    expect(generate.mock.calls[0]?.[0].messages[1].text).toContain('A city of memories');
-    expect(generate.mock.calls[0]?.[0].messages[0].text).toContain('at most 320 Unicode characters');
-    expect(generate.mock.calls[0]?.[0].messages[0].text).toContain('at most 8 world rules');
-    expect(generate.mock.calls[0]?.[0].messages[0].text).not.toContain('800');
+    expect(execute.mock.calls[0]?.[0].type).toBe('text-generate');
+    expect(execute.mock.calls[0]?.[1]).toEqual({ selection: { slotId: 'main' }, signal: studioTestScope.signal });
+    expect(execute.mock.calls[0]?.[0].messages[1].text).toContain('A city of memories');
+    expect(execute.mock.calls[0]?.[0].messages[0].text).toContain('at most 320 Unicode characters');
+    expect(execute.mock.calls[0]?.[0].messages[0].text).toContain('at most 8 world rules');
+    expect(execute.mock.calls[0]?.[0].messages[0].text).not.toContain('800');
     expect(result.traceId).toBe('real-trace-contract');
     expect(result.accepted).toEqual([]);
     expect(result.task === 'develop' && result.content.characters[0]?.desire).toBe(proposal.characters[0]?.desire);
@@ -91,11 +97,11 @@ describe('World creation and proposal contracts', () => {
 
   it('reviews only notes and proposes a cast without requiring regenerated world fields', async () => {
     const draft = { ...createWorldDraft(), ...parseWorldProposal(JSON.stringify(proposal)).content };
-    generate.mockResolvedValueOnce({ text: JSON.stringify({ notes: proposal.notes }), finishReason: 'stop', traceId: 'review-trace' });
+    execute.mockResolvedValueOnce(textResult(JSON.stringify({ notes: proposal.notes }), 'stop', 'review-trace'));
     const review = await generateWorldProposal(studioTestScope, draft, 'review', '', 'en');
     expect(review.task).toBe('review');
     expect(review).not.toHaveProperty('content');
-    generate.mockResolvedValueOnce({ text: JSON.stringify({ characters: proposal.characters, notes: [] }), finishReason: 'stop', traceId: 'cast-trace' });
+    execute.mockResolvedValueOnce(textResult(JSON.stringify({ characters: proposal.characters, notes: [] }), 'stop', 'cast-trace'));
     const cast = await generateWorldProposal(studioTestScope, draft, 'cast', '', 'en');
     expect(cast.task === 'cast' && cast.characters[0]?.name).toBe('Ira');
     expect(cast).not.toHaveProperty('content');
@@ -103,10 +109,10 @@ describe('World creation and proposal contracts', () => {
 
   it('formats an existing candidate only through a separate real AI request contract', async () => {
     const draft = createWorldDraft('A world');
-    generate.mockResolvedValueOnce({ text: JSON.stringify({ characters: proposal.characters, notes: [] }), finishReason: 'stop', traceId: 'format-trace' });
+    execute.mockResolvedValueOnce(textResult(JSON.stringify({ characters: proposal.characters, notes: [] }), 'stop', 'format-trace'));
     const candidate = await generateWorldProposal(studioTestScope, draft, 'cast', '', 'en', '{malformed candidate text');
-    expect(generate.mock.calls[0]?.[0].messages[1].text).toContain('{malformed candidate text');
-    expect(generate.mock.calls[0]?.[0].messages[0].text).toContain('Do not invent missing');
+    expect(execute.mock.calls[0]?.[0].messages[1].text).toContain('{malformed candidate text');
+    expect(execute.mock.calls[0]?.[0].messages[0].text).toContain('Do not invent missing');
     expect(candidate.traceId).toBe('format-trace');
     expect(draft.characters).toHaveLength(0);
   });
@@ -114,17 +120,17 @@ describe('World creation and proposal contracts', () => {
   it('retains an invalid empty-note candidate for explicit AI repair without inventing review findings', async () => {
     const draft = createWorldDraft('A small bookshop');
     const raw = JSON.stringify({ ...proposal, notes: [{ title: '', detail: '', suggestion: '' }] });
-    generate.mockResolvedValueOnce({ text: raw, finishReason: 'stop', traceId: 'invalid-notes' });
+    execute.mockResolvedValueOnce(textResult(raw, 'stop', 'invalid-notes'));
     await expect(generateWorldProposal(studioTestScope, draft, 'develop', '', 'en')).rejects.toMatchObject({
       message: 'AI_OUTPUT_INVALID', cause: raw,
     });
-    expect(generate).toHaveBeenCalledTimes(1);
-    generate.mockResolvedValueOnce({ text: JSON.stringify({ ...proposal, notes: [] }), finishReason: 'stop', traceId: 'repaired-notes' });
+    expect(execute).toHaveBeenCalledTimes(1);
+    execute.mockResolvedValueOnce(textResult(JSON.stringify({ ...proposal, notes: [] }), 'stop', 'repaired-notes'));
     const result = await generateWorldProposal(studioTestScope, draft, 'develop', '', 'en', raw);
     expect(result.notes).toEqual([]);
     expect(result.task === 'develop' && result.content.name).toBe(proposal.name);
-    expect(generate.mock.calls[1]?.[0].messages[0].text).toContain('Omit empty note placeholders');
-    expect(generate.mock.calls[1]?.[0].messages[1].text).toContain(raw);
+    expect(execute.mock.calls[1]?.[0].messages[0].text).toContain('Omit empty note placeholders');
+    expect(execute.mock.calls[1]?.[0].messages[1].text).toContain(raw);
     expect(draft.name).toBe('');
   });
 });
