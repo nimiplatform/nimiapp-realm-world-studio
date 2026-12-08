@@ -104,7 +104,22 @@ export function updateWorldDraft(scope: StudioScope, id: string, patch: Partial<
   getWorldDraftState(scope).revision++;
   getWorldDraftState(scope).store.setState(state => ({ saving: true, drafts: state.drafts.map(draft => draft.id === id ? { ...draft, ...patch, id, updatedAt: Object.keys(patch).some(key => key !== 'proposal') ? new Date().toISOString() : draft.updatedAt } : draft) }));
   clearTimeout(getWorldDraftState(scope).saveTimer);
-  getWorldDraftState(scope).saveTimer = setTimeout(() => { void persistWorldDrafts(scope).catch(() => {}); }, 450);
+  getWorldDraftState(scope).saveTimer = setTimeout(() => {
+    if (scope.signal.aborted) return;
+    void persistWorldDrafts(scope).catch(() => {});
+  }, 450);
+}
+
+export function resumeWorldDraftAutosave(scope: StudioScope): void {
+  const state = getWorldDraftState(scope);
+  if (state.sessionEnded || scope.signal.aborted || !state.store.getState().loaded) return;
+  const current = state.store.getState().drafts;
+  const hasDirtyDraft = current.some(draft => state.savedDrafts.get(draft.id) !== draft)
+    || current.length !== state.savedDrafts.size
+    || state.pendingPublications.length > 0;
+  if (hasDirtyDraft) {
+    void persistWorldDrafts(scope).catch(() => {});
+  }
 }
 
 export async function removeWorldDraft(scope: StudioScope, id: string): Promise<void> {

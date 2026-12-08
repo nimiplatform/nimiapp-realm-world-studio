@@ -1,29 +1,16 @@
-import { useState } from 'react';
-import { useNimiAppSession } from '@nimiplatform/kit/auth/app';
-import { nimiToast } from '@nimiplatform/kit/ui';
-import { getWorldDraftState, persistWorldDrafts } from '../features/worlds/world-draft-store.js';
-import { getCharacterDraftState, persistCharacterDrafts } from '../features/worlds/character-draft-store.js';
-import { useStudioScope } from '@renderer/app-shell/studio-scope.js';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
-import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { useIsMutating } from '@tanstack/react-query';
+import { Link, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronDown, FilePenLine, Settings2, User } from 'lucide-react';
-import {
-  AmbientBackground,
-  Avatar,
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@nimiplatform/kit/ui';
+import { BookOpen, FilePenLine, Settings2 } from 'lucide-react';
+import { AmbientBackground } from '@nimiplatform/kit/ui';
 import { startStudioWindowDrag } from '../bridge/window-drag.js';
-
 import { LanguageSwitcher } from './language-switcher.js';
 
 const MACOS_TRAFFIC_LIGHT_SAFE_ZONE_PX = 84;
 const TITLEBAR_INTERACTIVE_SELECTOR = [
   '[data-titlebar-interactive="true"]',
+  'nimi-status-pill',
+  'nimi-model-pill',
   'a',
   'button',
   'input',
@@ -55,109 +42,17 @@ function SidebarItem({
   const current = inDrafts ? '/worlds?tab=drafts' : matchPath('/worlds/*', pathname) ? '/worlds' : pathname;
   const isCurrent = to === current;
   return (
-      <Link
-        to={to}
-        aria-current={isCurrent ? 'page' : undefined}
-        data-titlebar-interactive="true"
-        aria-label={label}
-        title={label}
-        className={isCurrent ? 'ras-sidebar__item ras-sidebar__item--active' : 'ras-sidebar__item'}
-      >
-        {children}
-        <span>{label}</span>
-      </Link>
-  );
-}
-
-function AccountMenu() {
-  const scope = useStudioScope();
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { session, snapshot } = useNimiAppSession();
-  const account = session.account;
-  const [leaving, setLeaving] = useState(false);
-  const mutating = useIsMutating() > 0;
-  const user = snapshot.identity.status === 'signed-in' ? snapshot.identity.user : null;
-  const displayName = user?.displayName.trim() || t('shell.account.fallbackDisplayName');
-  const avatarUrl = user?.avatarUrl ?? null;
-  const leave = async (action: () => Promise<void> | void) => {
-    if (leaving || mutating) return;
-    setLeaving(true);
-    try {
-      const world = getWorldDraftState(scope).store.getState();
-      if (world.loaded && (world.saving || world.error)) await persistWorldDrafts(scope);
-      const character = getCharacterDraftState(scope).store.getState();
-      if (character.loaded && (character.saving || character.error)) await persistCharacterDrafts(scope);
-      scope.signal.throwIfAborted(); await action();
-    } catch { if (!scope.signal.aborted) nimiToast.warning(t('shell.account.saveBeforeExit')); }
-    finally { if (!scope.signal.aborted) setLeaving(false); }
-  };
-  const initial = displayName.charAt(0).toUpperCase() || 'O';
-
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          data-titlebar-interactive="true"
-          aria-haspopup="dialog"
-          aria-label={t('shell.account.openMenu')}
-          className="ras-avatar-trigger"
-        >
-          <Avatar
-            src={avatarUrl}
-            alt={displayName}
-            size="sm"
-            shape="circle"
-            fallback={<span style={{ fontSize: 14, fontWeight: 600 }}>{initial}</span>}
-          />
-          <ChevronDown
-            className="ras-avatar-trigger__chevron"
-            size={14}
-            strokeWidth={1.9}
-            aria-hidden="true"
-          />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={10} className="ras-avatar-popover">
-        <div role="menu" aria-label={t('shell.account.menuAria')}>
-          <div className="ras-avatar-menu__header">
-            <Avatar
-              src={avatarUrl}
-              alt={displayName}
-              size="md"
-              shape="circle"
-              fallback={<span style={{ fontSize: 16, fontWeight: 600 }}>{initial}</span>}
-            />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <p className="ras-avatar-menu__name">{displayName}</p>
-              <p className="ras-avatar-menu__email">
-                {user?.handle ?? t('shell.account.emailFallback')}
-              </p>
-            </div>
-          </div>
-          <div className="ras-avatar-menu__actions">
-            <Button
-              tone="ghost"
-              size="sm"
-              fullWidth
-              role="menuitem"
-              className="ras-avatar-menu__action"
-              leadingIcon={<User size={16} strokeWidth={1.8} />}
-              onClick={() => {
-                navigate('/worlds');
-              }}
-            >
-              {t('shell.account.worlds')}
-            </Button>
-            {account.kind === 'app-session' ? <>
-              <Button tone="ghost" size="sm" fullWidth role="menuitem" disabled={leaving || mutating} onClick={() => { void leave(() => session.disconnectRuntime()); }}>{t('shell.account.disconnect')}</Button>
-              <Button tone="ghost" size="sm" fullWidth role="menuitem" disabled={leaving || mutating} onClick={() => { void leave(() => account.signOut()); }}>{t('shell.account.signOut')}</Button>
-            </> : null}
-          </div>
-        </div>
-      </PopoverContent>
-    </Popover>
+    <Link
+      to={to}
+      aria-current={isCurrent ? 'page' : undefined}
+      data-titlebar-interactive="true"
+      aria-label={label}
+      title={label}
+      className={isCurrent ? 'ras-sidebar__item ras-sidebar__item--active' : 'ras-sidebar__item'}
+    >
+      {children}
+      <span>{label}</span>
+    </Link>
   );
 }
 
@@ -179,9 +74,10 @@ export function ShellLayout({ children }: { children: ReactNode }) {
       <div className="ras-topbar" onMouseDown={handleTitlebarMouseDown}>
         <div className="ras-topbar__inner">
           <span className="ras-topbar__title">{t('app.name')}</span>
-          <div className="ras-topbar__right">
+          <div className="ras-topbar__right" data-titlebar-interactive="true">
+            <nimi-model-pill slot-id="main" />
             <LanguageSwitcher />
-            <AccountMenu />
+            <nimi-status-pill variant="compact" align="end" />
           </div>
         </div>
       </div>

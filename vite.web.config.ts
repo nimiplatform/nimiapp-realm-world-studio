@@ -1,13 +1,38 @@
-import { defineConfig, loadEnv, mergeConfig } from 'vite';
+import { defineConfig, loadEnv, mergeConfig, type PluginOption } from 'vite';
 import path from 'node:path';
-import { nimiWebViteConfig } from '@nimiplatform/app-tools/web';
+import { nimiAppVitePlugin } from '@nimiplatform/app-tools/vite';
 import base from './vite.config.js';
 
-export default defineConfig(async environment => {
+function stripNimiAppPlugin(plugins: PluginOption[] | undefined): PluginOption[] {
+  if (!plugins) return [];
+  return plugins.filter((plugin) => {
+    if (!plugin || typeof plugin !== 'object' || Array.isArray(plugin) || !('name' in plugin)) return true;
+    return plugin.name !== 'nimi-app';
+  });
+}
+
+export default defineConfig(async (environment) => {
   const config = typeof base === 'function' ? await base(environment) : await base;
-  return mergeConfig(mergeConfig(config, {
+  const env = { ...loadEnv(environment.mode, import.meta.dirname, ''), ...process.env };
+  const isRelease = environment.mode === 'web-release';
+  const baseWithoutNimiApp = {
+    ...config,
+    plugins: stripNimiAppPlugin(config.plugins),
+  };
+
+  return mergeConfig(baseWithoutNimiApp, {
     envPrefix: ['VITE_'],
-    plugins: [{ name: 'world-studio-web-entry', transformIndexHtml: { order: 'pre', handler: (html: string) => html.replace('/main.tsx', '/main.web.tsx') } }],
-    build: { outDir: path.resolve(import.meta.dirname, 'dist-web'), sourcemap: environment.mode !== 'web-release' },
-  }), nimiWebViteConfig({ root: import.meta.dirname, env: { ...loadEnv(environment.mode, import.meta.dirname, ''), ...process.env }, serve: environment.command === 'serve', release: environment.mode === 'web-release' }));
+    build: {
+      outDir: path.resolve(import.meta.dirname, 'dist-web'),
+      emptyOutDir: true,
+      sourcemap: !isRelease,
+    },
+    plugins: [
+      nimiAppVitePlugin({
+        root: import.meta.dirname,
+        env,
+        release: isRelease,
+      }),
+    ],
+  });
 });

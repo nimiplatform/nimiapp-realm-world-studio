@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { nimiAppVitePlugin } from '@nimiplatform/app-tools/vite';
 
 const require = createRequire(import.meta.url);
 
@@ -17,6 +18,13 @@ function isNimiKitModule(normalizedId: string): boolean {
   return (
     normalizedId.includes('/node_modules/@nimiplatform/kit/')
     || normalizedId.includes('/node_modules/.pnpm/@nimiplatform+kit@')
+  );
+}
+
+function isNimiAppShellModule(normalizedId: string): boolean {
+  return (
+    normalizedId.includes('/node_modules/@nimiplatform/app-shell/')
+    || normalizedId.includes('/node_modules/.pnpm/@nimiplatform+app-shell@')
   );
 }
 
@@ -46,6 +54,7 @@ export default defineConfig(() => {
         'react-router-dom',
         'scheduler',
         'zustand',
+        '@nimiplatform/app-shell',
         '@nimiplatform/sdk',
       ],
       alias: [
@@ -58,13 +67,12 @@ export default defineConfig(() => {
         { find: '@renderer', replacement: path.resolve(__dirname, 'src/shell/renderer') },
       ],
     },
-    plugins: [react(), tailwindcss()],
+    plugins: [nimiAppVitePlugin({ root: __dirname }), react(), tailwindcss()],
     optimizeDeps: {
       entries: ['index.html'],
-      // Nimi workspace packages are local authority surfaces during app
-      // development. Pre-bundling them creates a stale third truth after
-      // Runtime/SDK/kit hard cuts, so only stable external packages are
-      // warmed in Vite's optimized dependency cache.
+      // Nimi packages are updated in lockstep during local development.
+      // Pre-bundling them can leave a stale cache after Runtime/SDK/Kit updates,
+      // so only stable third-party dependencies are warmed in Vite's cache.
       include: [
         '@tanstack/react-query',
         'react-router-dom',
@@ -72,13 +80,9 @@ export default defineConfig(() => {
         'lucide-react',
       ],
       exclude: [
-        '@nimiplatform/kit',
+        '@nimiplatform/app-shell',
         '@nimiplatform/kit/ui',
-        '@nimiplatform/kit/auth',
-        '@nimiplatform/kit/features/model-config',
-        '@nimiplatform/kit/features/model-config/headless',
-        '@nimiplatform/kit/features/model-picker/runtime',
-        '@nimiplatform/kit/features/model-picker/ui',
+        '@nimiplatform/kit/core/app-record-storage',
         '@nimiplatform/kit/shell/renderer/bootstrap',
         '@nimiplatform/kit/shell/renderer/bridge',
         '@nimiplatform/kit/telemetry/error-boundary',
@@ -86,7 +90,6 @@ export default defineConfig(() => {
         '@nimiplatform/sdk/ai',
         '@nimiplatform/sdk/app',
         '@nimiplatform/sdk/contracts',
-        '@nimiplatform/sdk/features/conversation',
         '@nimiplatform/sdk/realm',
         '@nimiplatform/sdk/realm/generated',
         '@nimiplatform/sdk/runtime',
@@ -122,7 +125,7 @@ export default defineConfig(() => {
               ) return 'sdk-realm-generated';
               return 'sdk-client';
             }
-            if (isNimiKitModule(normalizedId)) {
+            if (isNimiKitModule(normalizedId) || isNimiAppShellModule(normalizedId)) {
               return 'vendor-platform';
             }
             if (!normalizedId.includes('node_modules')) {
@@ -157,9 +160,6 @@ export default defineConfig(() => {
               || isNodePackage(normalizedId, 'react-i18next')
             ) {
               return 'vendor-i18n';
-            }
-            if (isNodePackage(normalizedId, '@tauri-apps/api')) {
-              return 'vendor-tauri';
             }
             if (isNodePackage(normalizedId, 'lucide-react')) {
               return 'vendor-icons';

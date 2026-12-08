@@ -111,7 +111,19 @@ export function changeCharacterDraft(scope: StudioScope, draft: CharacterDraft):
   getCharacterDraftState(scope).revision++;
   getCharacterDraftState(scope).store.setState(state => ({ drafts: [draft, ...state.drafts.filter(item => item.id !== draft.id)], saving: true, error: null }));
   clearTimeout(getCharacterDraftState(scope).saveTimer);
-  getCharacterDraftState(scope).saveTimer = setTimeout(() => { void persistCharacterDrafts(scope).catch(() => {}); }, 450);
+  getCharacterDraftState(scope).saveTimer = setTimeout(() => {
+    if (scope.signal.aborted) return;
+    void persistCharacterDrafts(scope).catch(() => {});
+  }, 450);
+}
+
+export function resumeCharacterDraftAutosave(scope: StudioScope): void {
+  const state = getCharacterDraftState(scope);
+  if (state.sessionEnded || scope.signal.aborted || !state.store.getState().loaded) return;
+  const hasDirtyDraft = state.store.getState().drafts.some(draft => state.savedDrafts.get(draft.id) !== draft);
+  if (hasDirtyDraft) {
+    void persistCharacterDrafts(scope).catch(() => {});
+  }
 }
 
 /** Stops the ended session's pending character draft saves. */

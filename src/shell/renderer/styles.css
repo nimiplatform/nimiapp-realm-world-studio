@@ -1,8 +1,6 @@
 @import "@nimiplatform/kit/ui/styles.css";
 @import "@nimiplatform/kit/ui/themes/light.css";
 @import "@nimiplatform/kit/ui/themes/dark.css";
-@import "@nimiplatform/kit/ui/themes/nimi-accent.css";
-@import "@nimiplatform/kit/auth/styles.css";
 @import "tailwindcss";
 @import "./world-studio.css";
 
@@ -23,10 +21,14 @@ body,
   padding: 0;
 }
 
+html,
 body {
   font-family: var(--nimi-font-sans);
   color: var(--nimi-text-primary);
   background: var(--nimi-surface-canvas);
+}
+
+body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
