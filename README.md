@@ -1,4 +1,4 @@
-The checked-in lockfile selects published npm packages for Desktop and Web development, including SDK `0.24.0-rc.10`, Kit `0.24.0-rc.16`, App Tools `0.16.0-rc.13` and Nimi Coding `0.7.0`. Run `pnpm install --frozen-lockfile`, `pnpm exec nimi-app check --production` and `pnpm run check`. Start the Desktop app with `pnpm dev` or the local Web app with `pnpm dev:web`. Both require a compatible Nimi Runtime and Home.
+The checked-in lockfile selects published npm packages for Desktop and Web development, including SDK `0.25.0-rc.1`, Kit `0.25.0-rc.2`, App Tools `0.16.0-rc.43` and Nimi Coding `0.7.1`. Run `pnpm install --frozen-lockfile`, `pnpm exec nimi-app check --production` and `pnpm run check`. Start the Desktop app with `pnpm dev` or the local Web app with `pnpm dev:web`. Both require a compatible Nimi Runtime and Home.
 
 Home displays the App-owned introduction in `NIMI_APP.md`. The 0.1.7 release targeted hosted Web (`web-v0.1.7`, public slug `realm-world-studio`) while the Desktop Catalog was on `v0.1.6`. The versioned verification notes below describe their respective builds.
 

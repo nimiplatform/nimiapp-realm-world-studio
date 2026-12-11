@@ -10,7 +10,7 @@ locales:
   en:
     display_name: Realm World Studio
     summary: Co-create world settings and character concepts with AI, review drafts, and create and organize your own Realm worlds.
-  zh:
+  zh-CN:
     display_name: Realm World Studio
     summary: 与 AI 共创世界设定与角色构想，审阅草稿，创建并整理自己的 Realm 世界。
 surface_tone: auto
