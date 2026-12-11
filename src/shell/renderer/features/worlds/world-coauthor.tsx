@@ -1,6 +1,5 @@
 import { useStudioScope } from '@renderer/app-shell/studio-scope.js';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, CheckCheck, Plus, Sparkles, Undo2 } from 'lucide-react';
 import { Button, LoadingSkeleton } from '@nimiplatform/kit/ui';
@@ -71,11 +70,9 @@ export function WorldCoauthor({ draft, disabled = false }: { draft: WorldDraft; 
         <Button size="sm" tone="secondary" disabled={pending || disabled || !hasIdea} onClick={() => void generate('review')}>{t('studio.check')}</Button>
       </div>
       {!hasIdea && <p className="studio-help">{t('studio.aiNeedsIdea')}</p>}
-      <Link className="studio-text-link studio-model-link" to="/settings/ai">{t('studio.modelSettings')}</Link>
       {Boolean(error) && <FailureNotice message={t(errorKey ?? 'studio.aiError')} error={error} retry={() => void generate(lastTask)} />}
       {error instanceof Error && typeof error.cause === 'string' && <Button tone="secondary" size="sm" disabled={pending || disabled} onClick={() => void generate(lastTask, error.cause as string)}>{t('studio.repairCandidate')}</Button>}
       {pending && <div role="status" className="studio-generating"><h3>{t(repairing ? 'studio.repairing' : 'studio.generating')}</h3><p>{t('studio.generatingHint')}</p><LoadingSkeleton lines={5} /></div>}
-      {!proposal && !pending && <div className="studio-ai-empty"><Sparkles size={28} strokeWidth={1.3} /><h3>{t('studio.aiIdle')}</h3><p>{t('studio.aiIdleHint')}</p></div>}
       {proposal && <div className="studio-proposal">
         <h3>{t(proposal.task === 'review' ? 'studio.aiNotes' : 'studio.proposal')}</h3><p>{t(proposal.task === 'review' ? 'studio.reviewNotesHint' : 'studio.proposalHint')}</p>
         {proposal.task === 'review' && proposal.notes.length === 0 && <p role="status">{t('studio.reviewNoFindings')}</p>}

@@ -1,6 +1,6 @@
 # Realm World Studio User Guide
 
-Welcome to Realm World Studio! Co-create, refine, and save your own fictional worlds with AI — define clear physical laws or magic systems, shape landmarks and settlements, and craft memorable world characters.
+Draft a world, describe its rules and places, and create characters who live there. You can write by hand or review suggestions before adding them to your draft.
 
 ---
 
@@ -35,7 +35,7 @@ Welcome to Realm World Studio! Co-create, refine, and save your own fictional wo
 
 ## Model & Configuration Requirements
 
-Choose a text generation model using the model switcher in the top bar or **AI settings**. Model installation and shared cloud connectors are managed in Nimi Home.
+For suggestions, choose a text model with the **Nimi** button on the side. Wait for your draft to finish saving before you disconnect or sign out. Model installation and shared cloud connectors are managed in Nimi Home.
 
 - **`text.generate` (Text Generation)**: used for world development, rule refinement, character concepts, and consistency reviews.
 

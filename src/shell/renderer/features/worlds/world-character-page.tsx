@@ -125,7 +125,7 @@ export function WorldCharacterEditorPage() {
         {chapter !== 'review' && <footer className="studio-chapter-footer"><Button tone="secondary" trailingIcon={<ArrowRight size={16} />} onClick={() => setChapter(chapter === 'profile' ? 'declaration' : 'review')}>{t('studio.continue')}</Button></footer>}
       </div></div>
     </div><aside className="studio-coauthor"><header className="studio-coauthor__header"><Sparkles size={20} /><div><h2>{t('studio.coauthor')}</h2><p>{t('ops.aiHint')}</p></div></header><div className="studio-coauthor__body">
-      <Button fullWidth tone="primary" leadingIcon={<Sparkles size={15} />} loading={generation.isPending} disabled={save.isPending || !draft.form.name.trim()} onClick={() => generation.mutate()}>{t('ops.developCharacter')}</Button><Link className="studio-text-link studio-model-link" to="/settings/ai">{t('studio.modelSettings')}</Link>
+      <Button fullWidth tone="primary" leadingIcon={<Sparkles size={15} />} loading={generation.isPending} disabled={save.isPending || !draft.form.name.trim()} onClick={() => generation.mutate()}>{t('ops.developCharacter')}</Button>
       {generation.isError && <FailureNotice message={t('studio.aiError')} error={generation.error} retry={() => generation.mutate()} />}
       {generation.isPending && <div className="studio-generating" role="status"><p>{t('ops.generating')}</p><LoadingSkeleton lines={5} /></div>}
       {draft.proposal && <div className="studio-proposal"><p>{t('studio.proposalHint')}</p><CharacterReading form={draft.proposal} /><Button tone="secondary" disabled={save.isPending} onClick={() => { change(draft.proposal!); }}>{t('ops.adoptCharacter')}</Button></div>}

@@ -22,7 +22,6 @@ const CreatorWorldCharacterEditPage = lazy(() =>
   import('../features/worlds/world-character-page.js').then((m) => ({ default: m.WorldCharacterEditorPage })),
 );
 const WorldDraftPage = lazy(() => import('../features/worlds/world-notebook.js').then(m => ({ default: m.WorldDraftPage })));
-const WorldModelsPage = lazy(() => import('../features/worlds/world-models.js').then(m => ({ default: m.WorldModelsPage })));
 
 function PageFallback() {
   const { t } = useTranslation();
@@ -40,7 +39,6 @@ export function AppRoutes() {
       <Routes>
         <Route path="/worlds" element={<CreatorWorldListPage />} />
         <Route path="/drafts/:draftId" element={<WorldDraftPage />} />
-        <Route path="/settings/ai" element={<WorldModelsPage />} />
         <Route path="/worlds/new" element={<CreatorWorldCreatePage />} />
         <Route path="/worlds/:worldId" element={<CreatorWorldDetailPage />} />
         <Route path="/worlds/:worldId/edit" element={<CreatorWorldEditPage />} />

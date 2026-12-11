@@ -1,7 +1,7 @@
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, FilePenLine, Settings2 } from 'lucide-react';
+import { BookOpen, FilePenLine } from 'lucide-react';
 import { AmbientBackground } from '@nimiplatform/kit/ui';
 import { startStudioWindowDrag } from '../bridge/window-drag.js';
 import { LanguageSwitcher } from './language-switcher.js';
@@ -9,8 +9,6 @@ import { LanguageSwitcher } from './language-switcher.js';
 const MACOS_TRAFFIC_LIGHT_SAFE_ZONE_PX = 84;
 const TITLEBAR_INTERACTIVE_SELECTOR = [
   '[data-titlebar-interactive="true"]',
-  'nimi-status-pill',
-  'nimi-model-pill',
   'a',
   'button',
   'input',
@@ -75,9 +73,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
         <div className="ras-topbar__inner">
           <span className="ras-topbar__title">{t('app.name')}</span>
           <div className="ras-topbar__right" data-titlebar-interactive="true">
-            <nimi-model-pill slot-id="main" />
             <LanguageSwitcher />
-            <nimi-status-pill variant="compact" align="end" />
           </div>
         </div>
       </div>
@@ -88,7 +84,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
             <div className="ras-sidebar__logo-mark" aria-label={t('app.name')}>
               <BookOpen size={24} strokeWidth={1.5} />
             </div>
-            <div className="ras-sidebar__brand"><strong>{t('studio.brand')}</strong><span>{t('studio.byNimi')}</span></div>
+            <div className="ras-sidebar__brand"><strong>{t('studio.brand')}</strong></div>
           </div>
           <nav className="ras-sidebar__nav" aria-label={t('shell.navigationAria')}>
             {navItems.map((item) => {
@@ -100,7 +96,6 @@ export function ShellLayout({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="ras-sidebar__bottom"><SidebarItem to="/settings/ai" label={t('studio.models')}><Settings2 size={18} /></SidebarItem></div>
         </aside>
 
         <main

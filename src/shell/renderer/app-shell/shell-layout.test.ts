@@ -15,12 +15,11 @@ const rendererEntrySource = () =>
   readFileSync(join(process.cwd(), 'src/shell/renderer/mount-studio.tsx'), 'utf8');
 
 describe('Studio shell kit boundary', () => {
-  it('uses governed kit primitives and v7 app-shell pills for shell chrome', () => {
+  it('keeps the language switcher in the title bar and leaves model selection to App Shell', () => {
     const source = shellLayoutSource();
 
     expect(source).toContain('variant="minimal"');
-    expect(source).toContain('<nimi-model-pill slot-id="main"');
-    expect(source).toContain('<nimi-status-pill');
+    expect(source).not.toMatch(/nimi-(?:status|model)-pill|settings\/ai/);
     expect(source).toContain('LanguageSwitcher');
     expect(source).not.toContain('useNimiAppSession');
     expect(source).not.toContain('@nimiplatform/app-shell/runtime');

@@ -33,12 +33,12 @@ describe('World library user journeys (component contracts)', () => {
     listWorlds.mockRejectedValueOnce(Object.assign(new Error('offline'), { reasonCode: 'realm-unavailable' }));
     openLibrary();
     expect(await screen.findByRole('heading', { name: 'Your worlds could not be loaded.' })).toBeVisible();
-    expect(screen.queryByText('Your first world starts with an idea.')).not.toBeInTheDocument();
+    expect(screen.queryByText('No saved worlds yet')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open drafts' })).toHaveAttribute('href', '/worlds?tab=drafts');
     fireEvent.click(screen.getByText('Technical details'));
     expect(screen.getByText(/realm-unavailable\s+offline/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { name: 'Your first world starts with an idea.' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'No saved worlds yet' })).toBeVisible();
     expect(listWorlds).toHaveBeenCalledTimes(2);
   });
 

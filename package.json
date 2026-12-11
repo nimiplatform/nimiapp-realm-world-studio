@@ -20,7 +20,7 @@
     "spec:authority:check": "nimicoding authority check .nimi/spec",
     "spec:authority:compile": "nimicoding authority compile .nimi/spec",
     "check:spec-consistency": "pnpm run spec:authority:check",
-    "i18n:check": "npx tsx scripts/check-realm-world-studio-i18n.ts",
+    "i18n:check": "tsx scripts/check-realm-world-studio-i18n.ts",
     "i18n:audit": "node scripts/i18n-audit.mjs",
     "test": "vitest run && node --test test/platform-build-entry.test.mjs",
     "test:watch": "vitest",
