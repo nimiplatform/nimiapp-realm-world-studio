@@ -35,7 +35,7 @@ Draft a world, describe its rules and places, and create characters who live the
 
 ## Model & Configuration Requirements
 
-For suggestions, choose a text model with the **Nimi** button on the side. Wait for your draft to finish saving before you disconnect or sign out. Model installation and shared cloud connectors are managed in Nimi Home.
+For suggestions, choose a text model in **Nimi Center → AI Models**. If a model is missing, use **Choose text model**, then retry when ready. Wait for your draft to finish saving before you disconnect or sign out. Model installation and shared cloud connectors are managed in Nimi Home.
 
 - **`text.generate` (Text Generation)**: used for world development, rule refinement, character concepts, and consistency reviews.
 

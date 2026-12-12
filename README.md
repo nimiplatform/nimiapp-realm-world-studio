@@ -4,7 +4,7 @@ Write a premise or start from a blank world. Describe places, rules and characte
 
 ## Drafts and proposals
 
-The author controls each change. Use the Nimi button on the side to choose a writing model if you want suggestions. Review entries separately, add them to the draft or leave them out. Asking for another proposal replaces the unaccepted suggestions. You can undo edits in the draft.
+The author controls each change. For suggestions, choose a writing model in Nimi Center under AI Models. Review entries separately, add them to the draft or leave them out. Asking for another proposal replaces the unaccepted suggestions. You can undo edits in the draft.
 
 World characters belong to the world description. Creating a local Agent and starting a conversation happen separately. Check the signed-in owner and review visibility before saving world or character settings to Realm. A cloud writing model receives relevant parts of the draft.
 

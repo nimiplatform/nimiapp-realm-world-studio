@@ -7,7 +7,7 @@ import { generateWorldProposal, type CoauthorTask } from './world-ai.js';
 import { publishAfterDraftSave, updateWorldDraft, getWorldDraftState } from './world-draft-store.js';
 import { type WorldDraft } from './world-draft.js';
 import { coauthorActivity } from './world-activity-model.js';
-import { FailureNotice, Field } from './studio-ui.js';
+import { AiFailureNotice, Field } from './studio-ui.js';
 
 export function WorldCoauthor({ draft, disabled = false }: { draft: WorldDraft; disabled?: boolean }) {
   const scope = useStudioScope();
@@ -70,7 +70,7 @@ export function WorldCoauthor({ draft, disabled = false }: { draft: WorldDraft; 
         <Button size="sm" tone="secondary" disabled={pending || disabled || !hasIdea} onClick={() => void generate('review')}>{t('studio.check')}</Button>
       </div>
       {!hasIdea && <p className="studio-help">{t('studio.aiNeedsIdea')}</p>}
-      {Boolean(error) && <FailureNotice message={t(errorKey ?? 'studio.aiError')} error={error} retry={() => void generate(lastTask)} />}
+      {Boolean(error) && <AiFailureNotice message={t(errorKey ?? 'studio.aiError')} error={error} retry={() => void generate(lastTask)} />}
       {error instanceof Error && typeof error.cause === 'string' && <Button tone="secondary" size="sm" disabled={pending || disabled} onClick={() => void generate(lastTask, error.cause as string)}>{t('studio.repairCandidate')}</Button>}
       {pending && <div role="status" className="studio-generating"><h3>{t(repairing ? 'studio.repairing' : 'studio.generating')}</h3><p>{t('studio.generatingHint')}</p><LoadingSkeleton lines={5} /></div>}
       {proposal && <div className="studio-proposal">

@@ -5,7 +5,7 @@ units:
   - id: definition.realm-world-studio.runtime-ai.sdk-surfaces
     kind: definition
     title: SDK surfaces
-    meaning: "The admitted platform substrate: Runtime account SDK and IPC surfaces, kit model-config surfaces with injected SDK and Runtime services, and @nimiplatform/sdk Runtime, AI, and generation surfaces."
+    meaning: App Shell provides the admitted connection and Nimi Center. Studio uses public SDK operations with the declared main text slot for world and character suggestions.
   - id: definition.realm-world-studio.runtime-ai.materialization-output
     kind: definition
     lifecycle: removed
@@ -30,9 +30,9 @@ units:
     kind: rule
     title: Model configuration substrate
     modality: must
-    statement: AI model, provider, and capability configuration uses kit model-config surfaces and injected SDK or Runtime services rather than app-local model configuration systems.
+    statement: Nimi Center owns account, connection and model configuration. World coauthoring and character generation submit text-generate on main. Configuration failures link to that slot without replacing the workspace or replaying generation. Only explicit creator action retries the request.
     condition: When model, provider, or capability configuration is needed.
-    failure: Render model configuration capability as unavailable when the kit and injected platform services are absent.
+    failure: Keep the current draft and report the failure. Do not offer a substitute configuration path or fabricate a suggestion.
     relations:
       - type: applies_to
         target: definition.realm-world-studio.runtime-ai.sdk-surfaces
@@ -115,7 +115,7 @@ units:
     kind: rule
     title: Native host trust
     modality: must
-    statement: Desktop uses registerNimiElectronAppBridge and the supervised local-app carrier; Web uses shared Kit official Nimi sign-in, its admitted HTTPS source, the first PC Home source confirmation and a direct Runtime connection. A common connection scope carries the same SDK business methods. App metadata, environment variables and client type never establish identity, authorization or native Host authority; no legacy Tauri entry is retained.
+    statement: Desktop uses the Home-managed Web carrier and App Shell. Web uses App Shell with official Nimi sign-in, its admitted HTTPS source, the first PC Home source confirmation and a direct Runtime connection. A common connection scope carries the same SDK business methods. App metadata, environment variables and client type never establish identity, authorization or native Host authority; no legacy Tauri entry is retained.
     condition: When the active development host establishes identity, authorization, or protected operation access.
     failure: Exit or remain explicitly fail-closed when the Desktop-supervised protected carrier is absent or revoked.
     relations:

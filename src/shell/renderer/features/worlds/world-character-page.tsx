@@ -10,7 +10,7 @@ import { CHARACTER_FIELDS, characterMatchesWorld, CharacterRevisionConflict, cha
 import { changeCharacterDraft, loadCharacterDrafts, persistCharacterDrafts, reloadConflictingCharacterDraft, putCharacterDraft, useCharacterDrafts, getCharacterDraftState } from './character-draft-store.js';
 import { newDraftId } from './world-draft.js';
 import { loadWorldDrafts } from './world-draft-store.js';
-import { DraftConflictNotice, FailureNotice, Field, useDraftLibrary } from './studio-ui.js';
+import { AiFailureNotice, DraftConflictNotice, FailureNotice, Field, useDraftLibrary } from './studio-ui.js';
 
 const PROFILE_FIELDS = ['name', 'summary', 'role', 'drives', 'traits', 'tone', 'greeting'] as const;
 const DECLARATION_FIELDS = ['identityStatement', 'behavior', 'speaking', 'boundaries'] as const;
@@ -126,7 +126,7 @@ export function WorldCharacterEditorPage() {
       </div></div>
     </div><aside className="studio-coauthor"><header className="studio-coauthor__header"><Sparkles size={20} /><div><h2>{t('studio.coauthor')}</h2><p>{t('ops.aiHint')}</p></div></header><div className="studio-coauthor__body">
       <Button fullWidth tone="primary" leadingIcon={<Sparkles size={15} />} loading={generation.isPending} disabled={save.isPending || !draft.form.name.trim()} onClick={() => generation.mutate()}>{t('ops.developCharacter')}</Button>
-      {generation.isError && <FailureNotice message={t('studio.aiError')} error={generation.error} retry={() => generation.mutate()} />}
+      {generation.isError && <AiFailureNotice message={t('studio.aiError')} error={generation.error} retry={() => generation.mutate()} />}
       {generation.isPending && <div className="studio-generating" role="status"><p>{t('ops.generating')}</p><LoadingSkeleton lines={5} /></div>}
       {draft.proposal && <div className="studio-proposal"><p>{t('studio.proposalHint')}</p><CharacterReading form={draft.proposal} /><Button tone="secondary" disabled={save.isPending} onClick={() => { change(draft.proposal!); }}>{t('ops.adoptCharacter')}</Button></div>}
       {!draft.proposal && !generation.isPending && <p className="studio-ai-empty">{t('ops.aiEmpty')}</p>}

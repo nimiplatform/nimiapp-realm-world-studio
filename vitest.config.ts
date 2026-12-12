@@ -3,6 +3,7 @@ import path from 'node:path';
 
 
 export default defineConfig({
+  envDir: false,
   test: {
     globals: true,
     environment: 'jsdom',

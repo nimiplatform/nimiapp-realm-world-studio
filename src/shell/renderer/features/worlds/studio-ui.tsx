@@ -1,7 +1,8 @@
 import { useStudioScope } from '@renderer/app-shell/studio-scope.js';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Check, Cloud, Loader2, RefreshCw } from 'lucide-react';
+import { getNimiShell, type NimiShellEvents } from '@nimiplatform/app-shell';
 import { Button, InlineAlert } from '@nimiplatform/kit/ui';
 import { loadWorldDrafts, persistWorldDrafts, reloadConflictingWorldDraft, useWorldDrafts, getWorldDraftState } from './world-draft-store.js';
 
@@ -52,6 +53,32 @@ export function FailureNotice({ message, error, retry }: { message: string; erro
   return <InlineAlert tone="warning" role="alert" icon={<AlertCircle size={17} />} action={retry ? <Button size="sm" tone="secondary" onClick={retry} leadingIcon={<RefreshCw size={14} />}>{t('studio.retry')}</Button> : undefined}>
     <div>{message}{detail && <details className="studio-error-detail"><summary>{t('studio.details')}</summary><code>{detail}</code></details>}</div>
   </InlineAlert>;
+}
+
+export function AiFailureNotice({ message, error, retry }: { message: string; error: unknown; retry: () => void }) {
+  const { t } = useTranslation();
+  const reason = error && typeof error === 'object' && 'reasonCode' in error ? String(error.reasonCode) : '';
+  const modelIssue = /^ai[-_](config|model)[-_]/i.test(reason);
+  const shell = modelIssue ? getNimiShell() : null;
+  const [modelChanged, setModelChanged] = useState(false);
+  useEffect(() => {
+    if (!shell) return;
+    function onSlotChange({ detail }: NimiShellEvents['nimi:slot-change']) {
+      if (detail.slotId !== 'main') return;
+      const slot = detail.slot;
+      setModelChanged(slot?.slotId === 'main' && slot.source !== 'unset'
+        && ['local-configured', 'cloud-configured', 'external-configured'].includes(slot.posture));
+    }
+    shell.addEventListener('nimi:slot-change', onSlotChange);
+    return () => shell.removeEventListener('nimi:slot-change', onSlotChange);
+  }, [shell]);
+  return <>
+    <FailureNotice message={modelIssue && !modelChanged ? t('studio.checkTextModel') : message} error={error} retry={retry} />
+    {modelChanged && <p role="status">{t('studio.textModelChanged')}</p>}
+    {shell && !modelChanged && <Button tone="secondary" size="sm" onClick={() => shell.openCenter({ section: 'models', slotId: 'main' })}>
+      {t('studio.chooseTextModel')}
+    </Button>}
+  </>;
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {

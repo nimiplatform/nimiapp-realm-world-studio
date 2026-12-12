@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, mergeConfig, type PluginOption } from 'vite';
+import { defineConfig, mergeConfig, type PluginOption } from 'vite';
 import path from 'node:path';
 import { nimiAppVitePlugin } from '@nimiplatform/app-tools/vite';
 import base from './vite.config.js';
@@ -13,7 +13,6 @@ function stripNimiAppPlugin(plugins: PluginOption[] | undefined): PluginOption[]
 
 export default defineConfig(async (environment) => {
   const config = typeof base === 'function' ? await base(environment) : await base;
-  const env = { ...loadEnv(environment.mode, import.meta.dirname, ''), ...process.env };
   const isRelease = environment.mode === 'web-release';
   const baseWithoutNimiApp = {
     ...config,
@@ -30,7 +29,6 @@ export default defineConfig(async (environment) => {
     plugins: [
       nimiAppVitePlugin({
         root: import.meta.dirname,
-        env,
         release: isRelease,
       }),
     ],

@@ -39,12 +39,8 @@ export default defineConfig(() => {
   return {
     base: './',
     root: path.resolve(__dirname, 'src/shell/renderer'),
-    envDir: __dirname,
-    envPrefix: ['VITE_', 'NIMI_'],
-    define: {
-      'globalThis.__NIMI_IMPORT_META_ENV__': 'import.meta.env',
-      'import.meta.env.VITE_NIMI_SHELL_MODE': JSON.stringify('realm-world-studio'),
-    },
+    // The supervised launcher supplies the shell bootstrap. Never expose host NIMI_* values to the renderer.
+    envDir: false as const,
     publicDir: false as const,
     resolve: {
       dedupe: [

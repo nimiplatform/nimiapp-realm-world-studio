@@ -176,6 +176,9 @@ function ConnectedStudio({
     get client() {
       return (liveScopeRef.current ?? fallbackScopeRef.current).client;
     },
+    get features() {
+      return (liveScopeRef.current ?? fallbackScopeRef.current).features;
+    },
     get signal() {
       return liveScopeRef.current ? liveScopeRef.current.signal : DISCONNECTED_SIGNAL;
     },

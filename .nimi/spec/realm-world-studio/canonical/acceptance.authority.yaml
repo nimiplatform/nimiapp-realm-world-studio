@@ -54,9 +54,9 @@ units:
         target: definition.realm-world-studio.runtime-ai.sdk-surfaces
   - id: rule.realm-world-studio.acceptance.r005
     kind: rule
-    title: Kit-owned shared substrate
+    title: Shared controls and model recovery
     modality: must
-    statement: Shared UI primitives and model configuration use kit surfaces, while Realm World Studio app CSS remains product-layout scoped.
+    statement: Shared UI primitives use Kit and model recovery opens the main slot in Nimi Center. Changing a model must preserve drafts, review state and the current workspace without automatic generation. Studio CSS remains scoped to product layout.
     condition: When shared UI, model configuration, or app styling is implemented.
     failure: Reject acceptance when shared substrate is reimplemented or app CSS exceeds product layout scope.
     relations:

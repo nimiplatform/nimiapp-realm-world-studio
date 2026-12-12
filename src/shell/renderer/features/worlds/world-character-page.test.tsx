@@ -39,6 +39,26 @@ function mount(value: ReturnType<typeof draft>, api: Record<string, unknown>, ed
   return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}><MemoryRouter initialEntries={[url]}><Routes><Route path="/worlds/:worldId/characters/new" element={<WorldCharacterEditorPage />} /><Route path="/worlds/:worldId/characters/:characterId/edit" element={<WorldCharacterEditorPage />} /><Route path="/worlds/:worldId/characters/:characterId" element={<p>Canonical character route</p>} /></Routes></MemoryRouter></QueryClientProvider>);
 }
 
+it('opens the main slot from a character generation failure and keeps the character fields', async () => {
+  const value = draft();
+  const execute = vi.fn().mockRejectedValue({ reasonCode: 'AI_CONFIG_TEXT_MODEL_NOT_BOUND' });
+  const shell = Object.assign(document.createElement('nimi-shell'), { openCenter: vi.fn() });
+  document.body.append(shell);
+  try {
+    mount(value, {});
+    await screen.findByLabelText('Name');
+    vi.mocked(getStudioClient).mockReturnValue({ ai: { scenario: { execute } } } as unknown as ReturnType<typeof getStudioClient>);
+    fireEvent.click(screen.getByRole('button', { name: 'Develop this character' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose text model' }));
+    expect(shell.openCenter).toHaveBeenCalledWith({ section: 'models', slotId: 'main' });
+    expect(execute).toHaveBeenCalledWith(expect.objectContaining({ type: 'text-generate' }), { selection: { slotId: 'main' }, signal: studioTestScope.signal });
+    expect(screen.getByLabelText('Name')).toHaveValue(value.form.name);
+    expect(execute).toHaveBeenCalledOnce();
+  } finally {
+    shell.remove();
+  }
+});
+
 it('requires review, then preserves the draft when the canonical character write fails', async () => {
   const value = draft();
   const create = vi.fn().mockRejectedValue(new Error('Realm unavailable'));

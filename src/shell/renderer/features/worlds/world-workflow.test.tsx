@@ -204,6 +204,48 @@ function renderDraft(draft: ReturnType<typeof createWorldDraft>, chapter = 'over
 }
 
 describe('Creator review interaction', () => {
+  it('opens the main slot on a missing configuration without replaying the world request or replacing the draft', async () => {
+    const draft = { ...createWorldDraft(), brief: 'A city held up by memories.' };
+    const shell = Object.assign(document.createElement('nimi-shell'), { openCenter: vi.fn() });
+    document.body.append(shell);
+    try {
+      execute.mockRejectedValueOnce(Object.assign(new Error('Missing text model'), { reasonCode: 'ai-config-not-found' }));
+      renderDraft(draft);
+      const instruction = screen.getByLabelText('What would you like to work on?');
+      fireEvent.change(instruction, { target: { value: 'Introduce a river' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Develop the world' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Choose text model' }));
+      expect(shell.openCenter).toHaveBeenCalledWith({ section: 'models', slotId: 'main' });
+      const change = (slotId: string, posture: string) => act(() => {
+        shell.dispatchEvent(new CustomEvent('nimi:slot-change', {
+          detail: { slotId, slot: { slotId, source: posture === 'not-configured' ? 'unset' : 'local', posture } },
+        }));
+      });
+      const choose = () => screen.queryByRole('button', { name: 'Choose text model' });
+      change('voice', 'local-configured');
+      expect(choose()).toBeInTheDocument();
+      change('main', 'local-configured');
+      expect(choose()).toBeNull();
+      expect(screen.getByText('Text model updated. You can try again.')).toBeInTheDocument();
+      expect(screen.getByText('Missing text model')).toBeInTheDocument();
+      change('main', 'not-configured');
+      fireEvent.click(choose()!);
+      expect(shell.openCenter).toHaveBeenCalledTimes(2);
+      change('main', 'blocked');
+      expect(choose()).toBeInTheDocument();
+      change('main', 'local-configured');
+      expect(instruction).toHaveValue('Introduce a river');
+      expect(getWorldDraftState(studioTestScope).store.getState().drafts[0]?.brief).toBe(draft.brief);
+      expect(execute).toHaveBeenCalledOnce();
+      execute.mockResolvedValueOnce(textResult(JSON.stringify(proposal)));
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await screen.findByRole('button', { name: 'Use name & summary' });
+      expect(execute).toHaveBeenCalledTimes(2);
+    } finally {
+      shell.remove();
+    }
+  });
+
   it('locks proposal undo while the reviewed world is being saved', async () => {
     const draft = { ...createWorldDraft(), ...parseWorldProposal(JSON.stringify(proposal)).content };
     draft.proposal = { ...parseWorldProposal(JSON.stringify(proposal)), task: 'develop', traceId: 'trace', sourceUpdatedAt: draft.updatedAt, accepted: [] };
