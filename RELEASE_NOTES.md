@@ -1,3 +1,8 @@
+## 0.1.9
+
+- Open the writing model in Nimi Center from the notebook and return to the same world draft.
+- Review suggested changes in the editor before applying them. The notebook explains when a new request will replace a suggestion.
+
 ## 0.1.7 · Hosted Web release & published 0.24 RC carrier
 
 Adopts published npm App Tools `0.16.0-rc.10`, SDK `0.24.0-rc.10`, Kit and matching native carrier `0.24.0-rc.16` with frozen registry lockfiles. Adds the hosted Web release entry (`public_slug: realm-world-studio`) sharing the scoped world/character drafting, Realm `WorldCore` authoring, AI co-creation, and activity workflows with Desktop. Includes per-draft concurrent save conflict protection and blank optional identity field handling on world writes. Desktop Catalog stays on `v0.1.6`; this release targets hosted Web (`web-v0.1.7`).
