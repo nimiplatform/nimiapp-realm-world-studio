@@ -5,7 +5,6 @@
 @import "./world-studio.css";
 
 @source "../../../node_modules/@nimiplatform/kit/dist/**/*.{js,mjs}";
-@source "../../../node_modules/.pnpm";
 
 :root {
   color-scheme: light;
