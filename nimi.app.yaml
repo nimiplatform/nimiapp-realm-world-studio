@@ -10,9 +10,10 @@ locales:
   en:
     display_name: Realm World Studio
     summary: Co-create world settings and character concepts with AI, review drafts, and create and organize your own Realm worlds.
-  zh-CN:
+  zh-CN: &chinese
     display_name: Realm World Studio
     summary: 与 AI 共创世界设定与角色构想，审阅草稿，创建并整理自己的 Realm 世界。
+  zh: *chinese
 surface_tone: auto
 storage_policy:
   kind: nimi-mediated-default
@@ -41,6 +42,110 @@ metadata:
   author: Nimi Team
   homepage_url: https://github.com/nimiplatform/nimiapp-realm-world-studio
   support_url: https://github.com/nimiplatform/nimiapp-realm-world-studio/issues
+  storefront:
+    schema_version: 2
+    default_locale: en
+    primary_genre: creative-studio
+    tag_ids: [creativity, text, editing]
+    brand:
+      accent_color: '#4258B8'
+      surface_tone: light
+    locales:
+      en:
+        tagline: Sketch a place, write its rules and meet the people who live there.
+        highlights:
+          - id: premise
+            title: Start with one unusual idea
+            description: Pick a writing prompt or bring your own. Open a notebook to work out what makes this world different.
+            showcase_id: inspiration
+          - id: setting
+            title: Keep the world consistent
+            description: Give places and rules a home in the same notebook. Ask the AI coauthor to look for contradictions and choose which suggestions to keep.
+            showcase_id: world-setting
+          - id: cast
+            title: Give each character a role
+            description: Develop character concepts alongside the setting, then review and save individual characters once the world is in Realm.
+            showcase_id: characters
+      zh: &chinese-storefront
+        tagline: 想象一个地方，写下它的规则，再认识住在那里的人。
+        highlights:
+          - id: premise
+            title: 从一个奇想开始
+            description: 选一条灵感提示，或写下自己的构想，打开手册，推敲这个世界的特别之处。
+            showcase_id: inspiration
+          - id: setting
+            title: 推敲世界的规则
+            description: 在同一本手册里整理地点和规则。可以请 AI 共创助手找出矛盾，再逐条决定采纳哪些建议。
+            showcase_id: world-setting
+          - id: cast
+            title: 让角色在世界里找到位置
+            description: 随手记下角色构想。世界存入 Realm 后，逐个审阅并保存角色设定。
+            showcase_id: characters
+      zh-CN: *chinese-storefront
+    media:
+      capsule_wide:
+        default: assets/storefront/capsule-wide.webp
+        alt:
+          en: A hand draws a coastline on a map as an island city rises from the paper beside a compass.
+          zh: 罗盘旁，一只手在地图上勾勒海岸线，岛城从纸面上拔地而起。
+      hero_banner:
+        default: assets/storefront/hero-banner.webp
+        focal_point: { x: 0.72, y: 0.44 }
+        alt:
+          en: Sailboats pass beneath bridges that join white cliffside towns along a blue coast.
+          zh: 拱桥连起悬崖上的白色小镇，帆船在蔚蓝的海湾里穿行。
+      showcase:
+        - id: inspiration
+          kind: poster
+          target_carrier: desktop
+          is_fictional_sample: false
+          default: assets/storefront/showcase/inspiration-en.webp
+          locales:
+            zh: assets/storefront/showcase/inspiration-zh.webp
+            zh-CN: assets/storefront/showcase/inspiration-zh.webp
+          title:
+            en: A teahouse between two worlds
+            zh: 两个世界之间的茶馆
+          caption:
+            en: Choose a starting point to fill in the first line. Change it as much as you like before creating the draft.
+            zh: 选中一条灵感，它就会填入输入框。先改成自己的故事，再创建草稿。
+          alt:
+            en: The Create a world page offers three prompts beneath a space for your idea, including a teahouse between two worlds.
+            zh: 创建世界页面的灵感输入框下方有三个起点，其中一个是「两个世界之间的茶馆」。
+        - id: world-setting
+          kind: poster
+          target_carrier: desktop
+          is_fictional_sample: false
+          default: assets/storefront/showcase/world-setting-en.webp
+          locales:
+            zh: assets/storefront/showcase/world-setting-zh.webp
+            zh-CN: assets/storefront/showcase/world-setting-zh.webp
+          title:
+            en: The lighthouse and the whalebone post office
+            zh: 雾峡灯塔与鲸骨邮局
+          caption:
+            en: A post office in a foggy fjord accepts letters with no deadline. Read the saved setting and start a separate draft when you want to change it.
+            zh: 雾峡里有一座专收「无截止日期慢信」的邮局。先读一遍已保存的设定，想改动时再单独起草修订版。
+          alt:
+            en: A public Realm world shows its Chinese synopsis and setting alongside the Draft improvements button.
+            zh: Realm 公开世界「雾峡灯塔与鲸骨邮局」的简介和基础设定，右侧有「起草修订版」按钮。
+        - id: characters
+          kind: poster
+          target_carrier: desktop
+          is_fictional_sample: false
+          default: assets/storefront/showcase/characters-en.webp
+          locales:
+            zh: assets/storefront/showcase/characters-zh.webp
+            zh-CN: assets/storefront/showcase/characters-zh.webp
+          title:
+            en: Meet the people of the fjord
+            zh: 认识雾峡的居民
+          caption:
+            en: A postman carries handwritten cards across the fjord. A ferryman knows the tides. Open a character to explore their place in the world.
+            zh: 有人替鲸骨邮局派送手写明信片，有人开着渡轮往返雾峡两岸。点开角色，查看每个人在这个世界里的设定。
+          alt:
+            en: The World characters list shows four public profiles, including a postman, a ferry captain and a baker.
+            zh: 世界角色列表展示柏舟、埃米尔、哈康和莉芙四位公开角色的简介。
 safety_profile:
   intended_audience: general
   content_descriptors: []
