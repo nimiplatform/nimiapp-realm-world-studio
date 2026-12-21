@@ -246,6 +246,39 @@ describe('Creator review interaction', () => {
     }
   });
 
+  it('gates coauthor AI actions on demand via requireNimiRuntime without losing draft or showing redundant error', async () => {
+    const draft = { ...createWorldDraft(), brief: 'A city held up by memories.' };
+    const requireRuntime = vi.fn(() => ({
+      ok: false as const,
+      reason: 'slot-unconfigured' as const,
+      reasonCode: 'NIMI_CONNECTION_REQUIRED' as const,
+      prompted: true,
+      slotId: 'main',
+    }));
+    const shell = Object.assign(document.createElement('nimi-shell'), {
+      ready: true,
+      scope: null,
+      getSlotState: vi.fn(() => null),
+      refreshSlot: vi.fn(async () => undefined),
+      requireRuntime,
+      openCenter: vi.fn(),
+    });
+    document.body.append(shell);
+    try {
+      renderDraft(draft);
+      const instruction = screen.getByLabelText('What would you like to work on?');
+      fireEvent.change(instruction, { target: { value: 'Add a lighthouse' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Develop the world' }));
+      await waitFor(() => expect(requireRuntime).toHaveBeenCalledWith(expect.objectContaining({ action: 'ai', slotId: 'main' })));
+      expect(execute).not.toHaveBeenCalled();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(instruction).toHaveValue('Add a lighthouse');
+      expect(getWorldDraftState(studioTestScope).store.getState().drafts[0]?.brief).toBe(draft.brief);
+    } finally {
+      shell.remove();
+    }
+  });
+
   it('locks proposal undo while the reviewed world is being saved', async () => {
     const draft = { ...createWorldDraft(), ...parseWorldProposal(JSON.stringify(proposal)).content };
     draft.proposal = { ...parseWorldProposal(JSON.stringify(proposal)), task: 'develop', traceId: 'trace', sourceUpdatedAt: draft.updatedAt, accepted: [] };

@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Copy, FileCheck2, FilePenLine, Globe2, MapPin, Plus, ScrollText, Trash2, Users } from 'lucide-react';
+import { getNimiShell, isNimiConnectionRequiredResult, requireNimiRuntime } from '@nimiplatform/app-shell';
 import { Button, EmptyState, InlineAlert, LoadingSkeleton, nimiToast } from '@nimiplatform/kit/ui';
 import { createCreatorWorldCore, getCreatorWorld, replaceCreatorWorldCore, getWorldCreationEligibility, CREATION_ELIGIBILITY_KEY, worldRecordKey } from './world-core-client.js';
 import { WORLD_RECORDS_KEY } from './world-library.js';
@@ -89,6 +90,15 @@ function DraftReview({ draft, change, busy }: { draft: WorldDraft; change: (patc
     },
     onSettled: () => busy(false),
   });
+  async function handleSave() {
+    if (getNimiShell()?.ready) {
+      const guard = await requireNimiRuntime({
+        feature: t(draft.source ? 'studio.saveRevision' : 'studio.createRealm'),
+      });
+      if (isNimiConnectionRequiredResult(guard)) return;
+    }
+    mutation.mutate();
+  }
   return <>
     <h2>{t(draft.source ? 'studio.maintenanceTitle' : 'studio.reviewTitle')}</h2><p className="studio-chapter-intro">{t(draft.source ? 'studio.maintenanceHint' : 'studio.reviewHint')}</p>
     {draft.savedWorld ? <InlineAlert tone="success" icon={<Check size={18} />}><strong>{t(draft.source ? 'studio.updateSuccess' : 'studio.createSuccess')}</strong><p>{t('studio.createSuccessHint')}</p><Link className="studio-text-link" to={`/worlds/${encodeURIComponent(draft.savedWorld.id)}`}>{t('studio.open')}<ArrowRight size={14} /></Link><Button tone="ghost" size="sm" onClick={() => { const next = addWorldDraft(scope, '', draft.savedWorld); updateWorldDraft(scope, next.id, { characters: draft.characters }); navigate(`/drafts/${next.id}`); }}>{t('studio.editDraft')}</Button>{draft.characters.map(character => <Link key={character.id} className="studio-text-link" to={`/worlds/${draft.savedWorld!.id}/characters/new?draftId=${draft.id}&conceptId=${character.id}`}>{t('studio.createNamedCharacter', { name: character.name })}<ArrowRight size={14} /></Link>)}</InlineAlert> : issues.length > 0 ? <div className="studio-required"><h3>{t('studio.required')}</h3><ul>{issues.map(issue => <li key={issue}>{t(`studio.missing.${issue}`)}</li>)}</ul></div> : <p className="studio-ready"><Check size={16} />{t(draft.source ? 'studio.revisionReady' : 'studio.ready')}</p>}
@@ -101,7 +111,7 @@ function DraftReview({ draft, change, busy }: { draft: WorldDraft; change: (patc
       <Field label={t('studio.visibility')}><select disabled={mutation.isPending} value={draft.visibility} onChange={event => change({ visibility: event.target.value as WorldDraft['visibility'] })}>{(['private', 'unlisted', 'public'] as const).map(value => <option key={value} value={value}>{t(`studio.visibility.${value}`)}</option>)}</select></Field>
       <label className="studio-review-consent"><input type="checkbox" disabled={mutation.isPending} checked={reviewedAt === draft.updatedAt} onChange={event => setReviewedAt(event.target.checked ? draft.updatedAt : null)} /><span>{t('studio.consent')}</span></label>
       {mutation.isError && !conflict && <FailureNotice message={t(draft.source ? 'studio.updateFailed' : 'studio.createFailed')} error={mutation.error} />}
-      <Button tone="primary" leadingIcon={<Globe2 size={16} />} loading={mutation.isPending} disabled={issues.length > 0 || reviewedAt !== draft.updatedAt || Boolean(conflict) || (!draft.source && eligibility.data?.canCreateWorld !== true)} onClick={() => mutation.mutate()}>{t(mutation.isPending ? 'studio.savingRealm' : draft.source ? 'studio.saveRevision' : 'studio.createRealm')}</Button>
+      <Button tone="primary" leadingIcon={<Globe2 size={16} />} loading={mutation.isPending} disabled={issues.length > 0 || reviewedAt !== draft.updatedAt || Boolean(conflict) || (!draft.source && eligibility.data?.canCreateWorld !== true)} onClick={() => void handleSave()}>{t(mutation.isPending ? 'studio.savingRealm' : draft.source ? 'studio.saveRevision' : 'studio.createRealm')}</Button>
     </div>}
   </>;
 }
@@ -165,7 +175,7 @@ export function CreatorWorldDetailPage() {
   const content = worldContentFromRecord(world);
   const relatedDrafts = drafts.filter(draft => draft.source?.id === world.id || draft.savedWorld?.id === world.id);
   function draftImprovements() {
-    const existing = relatedDrafts.find(draft => draft.source?.contentHash === world!.contentHash);
+    const existing = relatedDrafts.find(draft => !draft.savedWorld && draft.source?.contentHash === world!.contentHash);
     if (existing) { navigate(`/drafts/${existing.id}`); return; }
     const draft = addWorldDraft(scope, '', world);
     const previous = relatedDrafts.find(item => item.characters.length);

@@ -1,7 +1,7 @@
 import { useStudioScope, type StudioScope } from '@renderer/app-shell/studio-scope.js';
 import { create } from 'zustand';
 import { createNimiAppRecordStore } from '@nimiplatform/kit/core/app-record-storage';
-import { extractNimiErrorFields } from '@nimiplatform/sdk/types';
+import { isNimiStorageNotFoundError } from '@nimiplatform/sdk/app';
 import { DraftWriteConflict, isDraftStorageConflict } from './world-draft-storage.js';
 import { getStudioClient } from '../../app-shell/studio-platform.js';
 import { assertCharacterDraftContext, CHARACTER_FIELDS, type CharacterDraft } from './world-character-model.js';
@@ -28,7 +28,7 @@ async function movePreviousDrafts(scope: StudioScope): Promise<void> {
   let value: unknown;
   try { value = (await storage.readJson(PATH)).value; }
   catch (error) {
-    if (['not-found', 'APP_STORAGE_ENTRY_NOT_FOUND'].includes(extractNimiErrorFields(error).reasonCode ?? '')) return;
+    if (isNimiStorageNotFoundError(error)) return;
     throw error;
   }
   assertSession(scope);

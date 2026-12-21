@@ -1,6 +1,10 @@
 import { type StudioScope } from '@renderer/app-shell/studio-scope.js';
 import { createNimiAppRecordStore } from '@nimiplatform/kit/core/app-record-storage';
-import { extractNimiErrorFields } from '@nimiplatform/sdk/types';
+import {
+  isNimiStorageAlreadyExistsError,
+  isNimiStorageConflictError,
+  isNimiStorageNotFoundError,
+} from '@nimiplatform/sdk/app';
 import { getStudioClient } from '../../app-shell/studio-platform.js';
 import type { DraftCharacter, WorldContent, WorldDraft, WorldProposal } from './world-draft.js';
 import { draftIdFromObjectRef, isStoredWorldActivity, type WorldActivityPublication } from './world-activity-model.js';
@@ -15,8 +19,7 @@ export class DraftWriteConflict extends Error {
 }
 
 export function isDraftStorageConflict(error: unknown): boolean {
-  return ['content-conflict', 'already-exists', 'APP_STORAGE_CONTENT_CONFLICT', 'APP_STORAGE_ENTRY_ALREADY_EXISTS']
-    .includes(extractNimiErrorFields(error).reasonCode ?? '');
+  return isNimiStorageConflictError(error) || isNimiStorageAlreadyExistsError(error);
 }
 
 export async function readSavedWorldDraft(scope: StudioScope, id: string) {
@@ -77,7 +80,7 @@ async function movePreviousDrafts(scope: StudioScope): Promise<void> {
   try {
     value = (await storage.readJson(PREVIOUS_DRAFT_PATH)).value;
   } catch (error) {
-    if (['not-found', 'APP_STORAGE_ENTRY_NOT_FOUND'].includes(extractNimiErrorFields(error).reasonCode ?? '')) return;
+    if (isNimiStorageNotFoundError(error)) return;
     throw error;
   }
   assertSession(scope);
@@ -88,7 +91,7 @@ async function movePreviousDrafts(scope: StudioScope): Promise<void> {
       await storage.assets.write({ relativePath: `${RECORD_PREFIX}/${encodeURIComponent(record.id)}.json`,
         body: new TextEncoder().encode(JSON.stringify(record)), mediaType: 'application/json', overwrite: false });
     } catch (error) {
-      if (!['already-exists', 'APP_STORAGE_ENTRY_ALREADY_EXISTS'].includes(extractNimiErrorFields(error).reasonCode ?? '')) throw error;
+      if (!isNimiStorageAlreadyExistsError(error)) throw error;
       if (!await draftRecords(scope).read(record.id)) throw error;
     }
   }

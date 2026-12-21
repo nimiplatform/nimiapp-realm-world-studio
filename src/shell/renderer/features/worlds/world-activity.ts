@@ -169,7 +169,7 @@ export function registerWorldActivityOpenHandler(scope: StudioScope, input: {
 }): NimiAppActivityOpenRegistration {
   const epoch = getWorldActivityState(scope).sessionEpoch;
   return getStudioClient(scope).activity.onOpenRequest(async (request) => {
-    const draftId = draftIdFromObjectRef(request.objectRef);
+    const draftId = request.objectRef ? draftIdFromObjectRef(request.objectRef) : null;
     if (!draftId || request.type !== COAUTHOR_ACTIVITY_TYPE) return 'object-unavailable';
     const draft = await input.findDraft(draftId);
     if (scope.signal.aborted || !draft || !getWorldActivityState(scope).sessionActive || epoch !== getWorldActivityState(scope).sessionEpoch) return 'object-unavailable';

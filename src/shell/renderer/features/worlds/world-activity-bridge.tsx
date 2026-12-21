@@ -1,4 +1,9 @@
-import { useStudioScope, type StudioScope } from '@renderer/app-shell/studio-scope.js';
+import {
+  useStudioConnected,
+  useStudioConnectionKey,
+  useStudioScope,
+  type StudioScope,
+} from '@renderer/app-shell/studio-scope.js';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -40,13 +45,16 @@ async function loadedDrafts(scope: StudioScope): Promise<readonly WorldDraft[]> 
  */
 export function WorldActivityBridge() {
   const scope = useStudioScope();
+  const connected = useStudioConnected();
+  const connectionKey = useStudioConnectionKey();
   // The router replaces navigate on every route change; the session must
-  // follow this component's mount, not navigation, or a publication queued
-  // just before navigating would be dropped as belonging to an ended session.
+  // follow this component's mount/connection, not navigation, or a publication
+  // queued just before navigating would be dropped as belonging to an ended session.
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
   useEffect(() => {
+    if (!connected) return;
     let active = true;
     beginWorldActivitySession(scope);
     const registration = registerWorldActivityOpenHandler(scope, {
@@ -64,7 +72,7 @@ export function WorldActivityBridge() {
       void registration.stop();
       endWorldActivitySession(scope);
     };
-  }, []);
+  }, [scope, connected, connectionKey]);
   useUnsyncedActivityNotice();
   return null;
 }

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Check, FilePenLine, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { getNimiShell, isNimiConnectionRequiredResult, requireNimiRuntime } from '@nimiplatform/app-shell';
 import { Button, InlineAlert, LoadingSkeleton, nimiToast } from '@nimiplatform/kit/ui';
 import { getCreatorWorld, getCreatorWorldCharacterCore, worldCharacterKey, worldCharactersKey, worldRecordKey } from './world-core-client.js';
 import { CHARACTER_FIELDS, characterMatchesWorld, CharacterRevisionConflict, characterIssues, characterForm, generateCharacterProposal, newCharacterDraft, saveWorldCharacter, type CharacterForm } from './world-character-model.js';
@@ -104,6 +105,26 @@ export function WorldCharacterEditorPage() {
   if (draft.saved && !characterId) return <div className="studio-page"><InlineAlert tone="success">{t('ops.savedCharacter')}<Link className="studio-text-link" to={`/worlds/${worldId}/characters/${id}`}>{t('ops.openCharacter')}<ArrowRight size={15} /></Link></InlineAlert></div>;
 
   const change = (patch: Partial<CharacterForm>) => { changeCharacterDraft(scope, { ...draft, form: { ...draft.form, ...patch }, saved: false, updatedAt: new Date().toISOString() }); setReviewedAt(null); };
+  async function handleGenerateCharacter() {
+    if (getNimiShell()?.ready) {
+      const guard = await requireNimiRuntime({
+        feature: t('studio.coauthor'),
+        action: 'ai',
+        slotId: 'main',
+      });
+      if (isNimiConnectionRequiredResult(guard)) return;
+    }
+    generation.mutate();
+  }
+  async function handleSaveCharacter() {
+    if (getNimiShell()?.ready) {
+      const guard = await requireNimiRuntime({
+        feature: t(draft?.source ? 'ops.saveCharacter' : 'ops.createCharacter'),
+      });
+      if (isNimiConnectionRequiredResult(guard)) return;
+    }
+    save.mutate();
+  }
   const issues = characterIssues(draft.form);
   const fields = chapter === 'profile' ? PROFILE_FIELDS : DECLARATION_FIELDS;
   return <div className="studio-notebook studio-character-editor">
@@ -120,13 +141,13 @@ export function WorldCharacterEditorPage() {
           {save.isError && !conflict && <FailureNotice message={t('ops.characterSaveFailed')} error={save.error} />}
           {draft.entityCreated && !draft.source && <p className="studio-help">{t('ops.entityRetained')}</p>}
           <label className="studio-review-consent"><input type="checkbox" checked={reviewedAt === draft.updatedAt} disabled={save.isPending} onChange={event => setReviewedAt(event.target.checked ? draft.updatedAt : null)} /><span>{t('ops.consent')}</span></label>
-          <Button tone="primary" loading={save.isPending} disabled={issues.length > 0 || reviewedAt !== draft.updatedAt || Boolean(conflict)} onClick={() => save.mutate()}>{t(save.isPending ? 'studio.savingRealm' : draft.source ? 'ops.saveCharacter' : 'ops.createCharacter')}</Button>
+          <Button tone="primary" loading={save.isPending} disabled={issues.length > 0 || reviewedAt !== draft.updatedAt || Boolean(conflict)} onClick={() => void handleSaveCharacter()}>{t(save.isPending ? 'studio.savingRealm' : draft.source ? 'ops.saveCharacter' : 'ops.createCharacter')}</Button>
         </>}
         {chapter !== 'review' && <footer className="studio-chapter-footer"><Button tone="secondary" trailingIcon={<ArrowRight size={16} />} onClick={() => setChapter(chapter === 'profile' ? 'declaration' : 'review')}>{t('studio.continue')}</Button></footer>}
       </div></div>
     </div><aside className="studio-coauthor"><header className="studio-coauthor__header"><Sparkles size={20} /><div><h2>{t('studio.coauthor')}</h2><p>{t('ops.aiHint')}</p></div></header><div className="studio-coauthor__body">
-      <Button fullWidth tone="primary" leadingIcon={<Sparkles size={15} />} loading={generation.isPending} disabled={save.isPending || !draft.form.name.trim()} onClick={() => generation.mutate()}>{t('ops.developCharacter')}</Button>
-      {generation.isError && <AiFailureNotice message={t('studio.aiError')} error={generation.error} retry={() => generation.mutate()} />}
+      <Button fullWidth tone="primary" leadingIcon={<Sparkles size={15} />} loading={generation.isPending} disabled={save.isPending || !draft.form.name.trim()} onClick={() => void handleGenerateCharacter()}>{t('ops.developCharacter')}</Button>
+      {generation.isError && <AiFailureNotice message={t('studio.aiError')} error={generation.error} retry={() => void handleGenerateCharacter()} />}
       {generation.isPending && <div className="studio-generating" role="status"><p>{t('ops.generating')}</p><LoadingSkeleton lines={5} /></div>}
       {draft.proposal && <div className="studio-proposal"><p>{t('studio.proposalHint')}</p><CharacterReading form={draft.proposal} /><Button tone="secondary" disabled={save.isPending} onClick={() => { change(draft.proposal!); }}>{t('ops.adoptCharacter')}</Button></div>}
       {!draft.proposal && !generation.isPending && <p className="studio-ai-empty">{t('ops.aiEmpty')}</p>}

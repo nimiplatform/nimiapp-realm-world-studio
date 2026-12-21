@@ -2,6 +2,7 @@ import { useStudioScope } from '@renderer/app-shell/studio-scope.js';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, CheckCheck, Plus, Sparkles, Undo2 } from 'lucide-react';
+import { getNimiShell, isNimiConnectionRequiredResult, requireNimiRuntime } from '@nimiplatform/app-shell';
 import { Button, LoadingSkeleton } from '@nimiplatform/kit/ui';
 import { generateWorldProposal, type CoauthorTask } from './world-ai.js';
 import { publishAfterDraftSave, updateWorldDraft, getWorldDraftState } from './world-draft-store.js';
@@ -24,9 +25,19 @@ export function WorldCoauthor({ draft, disabled = false }: { draft: WorldDraft; 
 
   async function generate(task: CoauthorTask, repairText?: string) {
     if (pending || !hasIdea) return;
+    let executionScope = scope;
+    if (getNimiShell()?.ready) {
+      const guard = await requireNimiRuntime({
+        feature: t('studio.coauthor'),
+        action: 'ai',
+        slotId: 'main',
+      });
+      if (isNimiConnectionRequiredResult(guard)) return;
+      executionScope = guard.scope;
+    }
     setPending(true); setRepairing(Boolean(repairText)); setError(null); setLastTask(task);
     try {
-      const generated = await generateWorldProposal(scope, draft, task, instruction, i18n.language, repairText);
+      const generated = await generateWorldProposal(executionScope, draft, task, instruction, i18n.language, repairText);
       const latest = getWorldDraftState(scope).store.getState().drafts.find(item => item.id === draft.id);
       if (latest) {
         updateWorldDraft(scope, draft.id, { proposal: generated });
