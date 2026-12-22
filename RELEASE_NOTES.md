@@ -1,3 +1,7 @@
+## 0.1.10
+
+- World Studio follows the active workspace when the connection changes. Previous access cannot be reused after sign-out.
+
 ## 0.1.9
 
 - Open the writing model in Nimi Center from the notebook and return to the same world draft.

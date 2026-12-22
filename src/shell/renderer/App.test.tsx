@@ -5,13 +5,7 @@ import type { NimiAppSessionSnapshot, NimiShellElement, NimiShellEvents } from '
 import { createStudioTestScope } from '../../test/studio-scope.js';
 import { worldDraftStorageFixture } from '../../test/world-draft-storage.js';
 import { setStudioLocale } from './i18n/index.js';
-import {
-  App,
-  EMPTY_SHELL_STATE,
-  REVOKED_SHELL_STATE,
-  reduceShellScopeChange,
-  resolveShellState,
-} from './App.js';
+import { App } from './App.js';
 import type { StudioScope } from './app-shell/studio-scope.js';
 import { getWorldDraftState } from './features/worlds/world-draft-store.js';
 
@@ -40,6 +34,8 @@ function makeSnapshot(overrides: Partial<NimiAppSessionSnapshot> = {}): NimiAppS
     busy: 'none',
     issue: null,
     pendingRevocation: false,
+    revoked: false,
+    view: null,
     webView: null,
     ...overrides,
   };
@@ -60,85 +56,7 @@ function createMockShell(initialSnapshot: NimiAppSessionSnapshot, initialScope: 
   return element;
 }
 
-describe('0.27 shell scope state reducer', () => {
-  it('handles retained transient-disconnect, manual-disconnect, revocation latch, and explicit signed-out reset', () => {
-    const { scope } = makeScope('acct-a');
-    const connectedSnap = makeSnapshot({
-      identity: { status: 'signed-in', user: { displayName: 'Alice', accountId: 'acct-a' }, viewKey: 'acct-a', signal: scope.signal },
-      runtime: { status: 'connected', scope },
-      webView: { viewKey: 'acct-a', scope },
-    });
-    const shell = { snapshot: connectedSnap, scope } as unknown as NimiShellElement;
-
-    const connected = resolveShellState(shell, false);
-    expect(connected).toEqual({ scope, viewKey: 'acct-a', connected: true, revokedLatch: false });
-
-    // Transient disconnect retains viewKey with null live scope
-    const transient = reduceShellScopeChange(
-      connected,
-      { scope: null, viewKey: 'acct-a', retained: true, reason: 'transient-disconnect' },
-      { snapshot: makeSnapshot({ identity: connectedSnap.identity, runtime: { status: 'recovering' }, webView: { viewKey: 'acct-a', scope: null } }), scope: null } as unknown as NimiShellElement,
-    );
-    expect(transient).toEqual({ scope: null, viewKey: 'acct-a', connected: false, revokedLatch: false });
-
-    // Manual disconnect clears viewKey (retained: false)
-    const manual = reduceShellScopeChange(
-      connected,
-      { scope: null, viewKey: null, retained: false, reason: 'manual-disconnect' },
-      { snapshot: makeSnapshot({ identity: connectedSnap.identity, runtime: { status: 'disconnected', reason: 'manual-disconnect' }, webView: null }), scope: null } as unknown as NimiShellElement,
-    );
-    expect(manual).toEqual(EMPTY_SHELL_STATE);
-
-    // Revocation latches revokedLatch
-    const revoked = reduceShellScopeChange(
-      connected,
-      { scope: null, viewKey: null, retained: false, reason: 'revoked' },
-      { snapshot: makeSnapshot({ identity: { status: 'signed-out' }, runtime: { status: 'disconnected' }, issue: { area: 'runtime', message: 'Paused', reasonCode: 'RUNTIME_CLIENT_SOURCE_PAUSED' } }), scope: null } as unknown as NimiShellElement,
-    );
-    expect(revoked).toEqual(REVOKED_SHELL_STATE);
-
-    // Non-explicit signed-out snapshot keeps revokedLatch latched
-    const stillLatched = resolveShellState(
-      { snapshot: makeSnapshot({ identity: { status: 'signed-out' }, runtime: { status: 'disconnected' } }), scope: null } as unknown as NimiShellElement,
-      true,
-    );
-    expect(stillLatched).toEqual(REVOKED_SHELL_STATE);
-
-    // Retained webView must NOT revive while revokedLatch is active
-    const blockedRetain = resolveShellState(
-      { snapshot: makeSnapshot({ identity: connectedSnap.identity, runtime: { status: 'recovering' }, webView: { viewKey: 'acct-a', scope: null } }), scope: null } as unknown as NimiShellElement,
-      true,
-    );
-    expect(blockedRetain).toEqual(REVOKED_SHELL_STATE);
-
-    // Explicit signed-out via scope-change clears revokedLatch
-    const clearedByEvent = reduceShellScopeChange(
-      REVOKED_SHELL_STATE,
-      { scope: null, viewKey: null, retained: false, reason: 'signed-out' },
-      { snapshot: makeSnapshot({ identity: { status: 'signed-out' }, runtime: { status: 'disconnected', reason: 'signed-out' } }), scope: null } as unknown as NimiShellElement,
-    );
-    expect(clearedByEvent).toEqual(EMPTY_SHELL_STATE);
-
-    // Explicit signed-out via state-change snapshot ALSO clears revokedLatch (even when scope/viewKey stayed null)
-    const clearedBySnapshot = resolveShellState(
-      { snapshot: makeSnapshot({ identity: { status: 'signed-out' }, runtime: { status: 'disconnected', reason: 'signed-out' } }), scope: null } as unknown as NimiShellElement,
-      true,
-    );
-    expect(clearedBySnapshot).toEqual(EMPTY_SHELL_STATE);
-  });
-
-  it('does not retain webView when snapshot reports manual-disconnect', () => {
-    const { scope } = makeScope('acct-a');
-    const snap = makeSnapshot({
-      identity: { status: 'signed-in', user: { displayName: 'Alice', accountId: 'acct-a' }, viewKey: 'acct-a', signal: scope.signal },
-      runtime: { status: 'disconnected', reason: 'manual-disconnect' },
-      webView: { viewKey: 'acct-a', scope: null },
-    });
-    expect(resolveShellState({ snapshot: snap, scope: null } as unknown as NimiShellElement, false)).toEqual(EMPTY_SHELL_STATE);
-  });
-});
-
-describe('App lifecycle with <nimi-shell> 0.27 events', () => {
+describe('App lifecycle with <nimi-shell> 0.28 events', () => {
   beforeEach(async () => {
     await setStudioLocale('en');
     history.replaceState(history.state, '', location.pathname + location.search);
@@ -148,6 +66,22 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
     cleanup();
     document.querySelectorAll('nimi-shell').forEach((node) => node.remove());
     history.replaceState(history.state, '', location.pathname + location.search);
+  });
+
+  it('requires an admitted view on first mount and retires it on manual disconnect', async () => {
+    const { scope } = makeScope('connection-1');
+    const identity = { status: 'signed-in' as const, user: null, viewKey: 'identity-1', signal: new AbortController().signal };
+    const shell = createMockShell(makeSnapshot({ identity }));
+    render(<App />);
+    expect(screen.queryByRole('heading', { name: 'My worlds' })).not.toBeInTheDocument();
+    const publish = (snapshot: NimiAppSessionSnapshot) => act(() => {
+      shell.snapshot = snapshot;
+      shell.dispatchEvent(new CustomEvent('nimi:state-change', { detail: { snapshot } }));
+    });
+    publish(makeSnapshot({ identity, runtime: { status: 'connected', scope }, view: { viewKey: scope.viewKey, scope } }));
+    await screen.findByRole('heading', { name: 'My worlds' });
+    publish(makeSnapshot({ identity, runtime: { status: 'disconnected', reason: 'manual-disconnect' } }));
+    expect(screen.queryByRole('heading', { name: 'My worlds' })).not.toBeInTheDocument();
   });
 
   it('preserves mounted workspace across retained transient disconnect, resumes on reconnect, and clears state on cross-account viewKey switch', async () => {
@@ -160,6 +94,7 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
       makeSnapshot({
         identity: signedInA,
         runtime: { status: 'connected', scope: first.scope },
+        view: { viewKey: 'acct-a', scope: first.scope },
         webView: { viewKey: 'acct-a', scope: first.scope },
       }),
       first.scope,
@@ -179,6 +114,7 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
     shell.snapshot = makeSnapshot({
       identity: signedInA,
       runtime: { status: 'recovering' },
+      view: { viewKey: 'acct-a', scope: null },
       webView: { viewKey: 'acct-a', scope: null },
     });
     act(() => {
@@ -196,6 +132,7 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
     shell.snapshot = makeSnapshot({
       identity: { ...signedInA, signal: second.scope.signal },
       runtime: { status: 'connected', scope: second.scope },
+      view: { viewKey: 'acct-a', scope: second.scope },
       webView: { viewKey: 'acct-a', scope: second.scope },
     });
     act(() => {
@@ -213,6 +150,7 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
     shell.snapshot = makeSnapshot({
       identity: signedInB,
       runtime: { status: 'connected', scope: accountB.scope },
+      view: { viewKey: 'acct-b', scope: accountB.scope },
       webView: { viewKey: 'acct-b', scope: accountB.scope },
     });
     act(() => {
@@ -235,6 +173,7 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
       makeSnapshot({
         identity: signedInA,
         runtime: { status: 'connected', scope: first.scope },
+        view: { viewKey: 'acct-a', scope: first.scope },
         webView: { viewKey: 'acct-a', scope: first.scope },
       }),
       first.scope,
@@ -248,7 +187,7 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
     shell.snapshot = makeSnapshot({
       identity: { status: 'signed-out' },
       runtime: { status: 'disconnected' },
-      issue: { area: 'runtime', message: 'Paused', reasonCode: 'RUNTIME_CLIENT_SOURCE_PAUSED' },
+      revoked: true,
     });
     act(() => {
       shell.dispatchEvent(new CustomEvent('nimi:revoked', { detail: { reasonCode: 'RUNTIME_CLIENT_SOURCE_PAUSED' } }));
@@ -274,6 +213,7 @@ describe('App lifecycle with <nimi-shell> 0.27 events', () => {
     shell.snapshot = makeSnapshot({
       identity: { ...signedInA, signal: second.scope.signal },
       runtime: { status: 'connected', scope: second.scope },
+      view: { viewKey: 'acct-a', scope: second.scope },
       webView: { viewKey: 'acct-a', scope: second.scope },
     });
     act(() => {
